@@ -68,6 +68,7 @@ Ver [`docs/architecture.md`](docs/architecture.md). Resumo: app estático (Vite,
 - Gitleaks (histórico completo) + TruffleHog com verificação de validade, `npm audit`, Trivy, Semgrep + CodeQL (`security-extended`) com SARIF, Dependency Review, ZAP DAST semanal contra o site ao vivo, Socket.dev, OSSF Scorecard e `actions.lock` — tudo em CI, tudo bloqueante onde a baseline exige.
 - Reporte de vulnerabilidade: ver [`SECURITY.md`](SECURITY.md) (canal privado do GitHub, nunca issue pública).
 - `security.txt` publicado em `/.well-known/security.txt`.
+- **Canary token (A49):** tripwire de detecção — https://canarytokens.com/stuff/a17rjh8gblyw0neupymt0fyn9/contact.php — se alguém acessar essa URL, um alerta vai para o e-mail de monitoramento do mantenedor.
 
 ## Roadmap
 

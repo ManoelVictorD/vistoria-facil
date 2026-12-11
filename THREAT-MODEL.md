@@ -113,7 +113,7 @@
 - **A33 (descompactação):** o app não descompacta arquivo. N/A.
 - **A37 (gate de RLS):** não há Supabase. N/A.
 - **A48 (modelos de ML):** não há modelo. N/A.
-- **A49 (canary tokens):** P2 — sem canary URL plantada. Motivo registrado: a canary do tipo URL (canarytokens.org) exige um endereço de e-mail do operador para receber o alerta, e a criação é uma ação do operador (o builder não cria token de alerta no e-mail dele sem ordem expressa). Revisitada quando o Manoel confirmar o e-mail de monitoramento.
+- **A49 (canary tokens):** PLANTADA 11/12 — URL: https://canarytokens.com/stuff/a17rjh8gblyw0neupymt0fyn9/contact.php, alerta para victorduarterabelo@gmail.com (tipo URL, nunca credencial). Se a URL for acessada, um alerta vai para o e-mail de monitoramento.
 - **A25 (SBOM):** P2 — o job `sbom` do CI gera o SBOM CycloneDX de cada build como artefato (retenção 90 dias). Sem release com artefato publicado (o app é o site, não um binário) — motivo registrado.
 
 ## 7. Limites honestos (o que o app NÃO promete)
