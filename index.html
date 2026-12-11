@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vistoria Fácil — laudo de vistoria de imóvel offline</title>
+<meta name="description" content="Vistoria de imóvel sem papel e sem WhatsApp solto: checklist por cômodo com fotos, assinatura do locador e do locatário e laudo em PDF — tudo offline, no aparelho.">
+<meta name="theme-color" content="#8C3B1B">
+<!--
+  CSP via meta (GitHub Pages não permite header). Sem 'frame-ancestors':
+  a diretiva só vale por header e o navegador emite mensagem no console
+  (baseline A39). A proteção contra framing é o frame-buster em JS
+  (frame-buster.js), registrado no THREAT-MODEL.
+-->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<script src="./frame-buster.js"></script>
+<link rel="stylesheet" href="./src/styles.css">
+</head>
+<body>
+<header class="topo">
+  <div class="topo-interno">
+    <a class="marca" href="#/">Vistoria Fácil<small>laudo de imóvel • offline</small></a>
+    <nav aria-label="Navegação principal">
+      <a href="#/" data-nav="inicio">Início</a>
+      <a href="#/nova" data-nav="nova">Nova vistoria</a>
+      <a href="#/historico" data-nav="historico">Histórico</a>
+      <a href="#/sobre" data-nav="sobre">Sobre</a>
+    </nav>
+    <span class="selo-offline" id="selo-rede" role="status">Offline pronto</span>
+  </div>
+</header>
+<main id="app" aria-live="polite">
+  <noscript><p class="erro">O Vistoria Fácil precisa de JavaScript para funcionar — todo o processamento é local, no seu aparelho.</p></noscript>
+</main>
+<footer class="rodape">
+  <p>Vistoria Fácil — seus dados ficam no seu aparelho. Nada é enviado para servidor nenhum. <a href="#/sobre">Saiba mais</a>.</p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+# Gitleaks — varredura de segredos do CI (histórico completo).
+#
+# [extend] useDefault = true é OBRIGATÓRIO (baseline A51): sem ele, este
+# arquivo SUBSTITUI a configuração padrão por zero regras e o scan fica
+# verde sem detectar nada. O workflow tem um passo de validação (trava)
+# que reprova o CI se este arquivo existir sem o [extend].
+#
+# Não há allowlist aqui de propósito: nenhum arquivo versionado contém
+# segredo — nem falso. Se um segredo real (ou com aparência de real) cair
+# no código, o Gitleaks deve pegar — e o secret scanning do GitHub
+# também bloqueia o push.
+[extend]
+useDefault = true

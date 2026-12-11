@@ -1,0 +1,8 @@
+# Pre-commit (baseline A45): o segredo é barrado ANTES do commit, no
+# teclado de quem commita — antes do CI (A1) e antes do push protection
+# (A5). Instalar com: pre-commit install
+repos:
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.28.0
+    hooks:
+      - id: gitleaks

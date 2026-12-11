@@ -1,0 +1,59 @@
+# DAST com OWASP ZAP contra o site ao vivo (baseline A43).
+#
+# Análise estática (A3) e auditoria de dependências (A2) não veem o que
+# está de fato no ar — headers, endpoints expostos, erro que vaza
+# informação, redirect aberto. O ZAP testa o site como um atacante o vê.
+# Roda toda semana + manualmente. O job FALHA se houver alerta HIGH
+# (verificado por scripts/zap-check.mjs sobre o report_json.json).
+#
+# Não roda em push: o alvo é o site publicado, que só existe depois do
+# deploy — e o primeiro deploy precisa do site criado via API antes.
+# A imagem Docker do ZAP é pinada (2.17.1, latest release em 11/12/2026),
+# nunca `stable` mutável.
+name: ZAP DAST
+
+on:
+  schedule:
+    - cron: "30 7 * * 0" # toda semana, domingo 07:30 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  zap-baseline:
+    name: ZAP baseline (site ao vivo)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout (para o script de verificação)
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+
+      - name: ZAP Baseline Scan
+        uses: zaproxy/action-baseline@de8ad967d3548d44ef623df22cf95c3b0baf8b25 # v0.15.0
+        with:
+          target: "https://manoelvictord.github.io/vistoria-facil/"
+          docker_name: "ghcr.io/zaproxy/zaproxy:2.17.1"
+          fail_action: false
+          allow_issue_writing: false
+
+      - name: Setup Node.js 24.24.0 (para o script de verificação)
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24.24.0
+
+      - name: Falhar se houver alerta HIGH (A43)
+        run: node scripts/zap-check.mjs report_json.json
+
+      - name: Publicar relatório ZAP como artefato
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: zap-baseline-report
+          path: |
+            report_html.html
+            report_json.json
+            report_md.md
+          retention-days: 90

@@ -1,0 +1,178 @@
+// store.js — persistência local (IndexedDB, 100% no aparelho).
+// Nenhum dado sai do dispositivo: não há servidor, não há conta, não
+// há sincronização. O fallback em memória existe para ambientes sem
+// IndexedDB (teste automatizado, modo privado) — o app nunca quebra
+// por falta de armazenamento (A10), só avisa que não vai persistir.
+//
+// A29: o service worker NUNCA cacheia dado de vistoria — só o shell do
+// app. As vistorias vivem só no IndexedDB, e a exportação é explícita.
+
+import { validateInspection } from './model.js';
+
+const DB_NAME = 'vistoria-facil';
+const DB_VERSION = 1;
+const STORE = 'vistorias';
+
+function openDb() {
+  return new Promise((resolve, reject) => {
+    if (typeof indexedDB === 'undefined') {
+      reject(new Error('IndexedDB indisponível'));
+      return;
+    }
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    req.onupgradeneeded = () => {
+      if (!req.result.objectStoreNames.contains(STORE)) {
+        req.result.createObjectStore(STORE, { keyPath: 'id' });
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error ?? new Error('Falha ao abrir o banco local'));
+  });
+}
+
+function tx(db, mode) {
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction(STORE, mode);
+    const store = transaction.objectStore(STORE);
+    transaction.oncomplete = () => resolve();
+    transaction.onerror = () => reject(transaction.error ?? new Error('Transação local falhou'));
+    transaction.onabort = () => reject(transaction.error ?? new Error('Transação local abortada'));
+    resolve(store);
+  });
+}
+
+export class InspectionStore {
+  constructor({ forceMemory = false } = {}) {
+    this.forceMemory = forceMemory;
+    this.memory = new Map();
+    this.dbPromise = null;
+    this.usingMemory = forceMemory;
+  }
+
+  async db() {
+    if (this.usingMemory) throw new Error('IndexedDB indisponível');
+    if (!this.dbPromise) {
+      this.dbPromise = openDb().catch((error) => {
+        this.usingMemory = true; // degradação graciosa (A10)
+        throw error;
+      });
+    }
+    return this.dbPromise;
+  }
+
+  async save(vistoria) {
+    const check = validateInspection(vistoria);
+    if (!check.ok) throw new Error(`Vistoria inválida: ${check.errors[0]}`);
+    const copia = structuredClone(vistoria);
+    copia.atualizadoEm = new Date().toISOString();
+    if (this.usingMemory) {
+      this.memory.set(copia.id, copia);
+      return structuredClone(copia);
+    }
+    try {
+      const db = await this.db();
+      const store = await tx(db, 'readwrite');
+      await new Promise((resolve, reject) => {
+        const req = store.put(copia);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error ?? new Error('Falha ao salvar'));
+      });
+      return structuredClone(copia);
+    } catch {
+      // IndexedDB falhou (cota, modo privado): cai para memória e avisa
+      // o chamador pelo campo — nunca perde o trabalho sem avisar.
+      this.usingMemory = true;
+      this.memory.set(copia.id, copia);
+      return { ...structuredClone(copia), _somenteMemoria: true };
+    }
+  }
+
+  async get(id) {
+    if (typeof id !== 'string' || id.length === 0) return null;
+    if (this.usingMemory) {
+      const found = this.memory.get(id);
+      return found ? structuredClone(found) : null;
+    }
+    try {
+      const db = await this.db();
+      const store = await tx(db, 'readonly');
+      const value = await new Promise((resolve, reject) => {
+        const req = store.get(id);
+        req.onsuccess = () => resolve(req.result ?? null);
+        req.onerror = () => reject(req.error ?? new Error('Falha ao ler'));
+      });
+      if (!value) return null;
+      // Dado antigo ou corrompido nunca quebra a tela: valida e descarta
+      // o que não passa (A10).
+      return validateInspection(value).ok ? structuredClone(value) : null;
+    } catch {
+      this.usingMemory = true;
+      const found = this.memory.get(id);
+      return found ? structuredClone(found) : null;
+    }
+  }
+
+  async list() {
+    if (this.usingMemory) {
+      return [...this.memory.values()]
+        .map((v) => structuredClone(v))
+        .sort((a, b) => String(b.atualizadoEm ?? '').localeCompare(String(a.atualizadoEm ?? '')));
+    }
+    try {
+      const db = await this.db();
+      const store = await tx(db, 'readonly');
+      const values = await new Promise((resolve, reject) => {
+        const req = store.getAll();
+        req.onsuccess = () => resolve(req.result ?? []);
+        req.onerror = () => reject(req.error ?? new Error('Falha ao listar'));
+      });
+      return values
+        .filter((v) => validateInspection(v).ok)
+        .map((v) => structuredClone(v))
+        .sort((a, b) => String(b.atualizadoEm ?? '').localeCompare(String(a.atualizadoEm ?? '')));
+    } catch {
+      this.usingMemory = true;
+      return [...this.memory.values()]
+        .map((v) => structuredClone(v))
+        .sort((a, b) => String(b.atualizadoEm ?? '').localeCompare(String(a.atualizadoEm ?? '')));
+    }
+  }
+
+  async remove(id) {
+    if (typeof id !== 'string' || id.length === 0) return false;
+    if (this.usingMemory) return this.memory.delete(id);
+    try {
+      const db = await this.db();
+      const store = await tx(db, 'readwrite');
+      await new Promise((resolve, reject) => {
+        const req = store.delete(id);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error ?? new Error('Falha ao excluir'));
+      });
+      return true;
+    } catch {
+      this.usingMemory = true;
+      return this.memory.delete(id);
+    }
+  }
+
+  // Apaga TUDO (LGPD art. 18 — eliminação dos dados, local e imediata).
+  async clearAll() {
+    if (this.usingMemory) {
+      this.memory.clear();
+      return;
+    }
+    try {
+      const db = await this.db();
+      const store = await tx(db, 'readwrite');
+      await new Promise((resolve, reject) => {
+        const req = store.clear();
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error ?? new Error('Falha ao apagar'));
+      });
+    } catch {
+      this.usingMemory = true;
+      this.memory.clear();
+    }
+  }
+}
