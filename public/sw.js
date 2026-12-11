@@ -57,7 +57,16 @@ self.addEventListener('fetch', (event) => {
           // e o IndexedDB é o único lugar de dado do usuário.
           const url = new URL(request.url);
           const path = url.pathname;
-          const isShell = SHELL.some((p) => path.endsWith(p.replace('./', '')));
+          // './' vira '' no replace e TODO caminho termina com '' — sem
+          // o filtro abaixo, isShell seria sempre true e QUALQUER GET
+          // same-origin entraria no cache, e a invariante A29 ("só
+          // shell/assets, nunca dado") seria letra morta (achado da
+          // auditoria 11/12/2026; coberto por tests/sw.test.js).
+          const isShell =
+            path === '/' ||
+            SHELL.filter((p) => p !== './').some((p) =>
+              path.endsWith(p.replace('./', '')),
+            );
           const isAsset = /\/assets\/[^/]+\.(js|css|png|woff2?)$/.test(path);
           if (response.ok && (isShell || isAsset)) {
             const copy = response.clone();
