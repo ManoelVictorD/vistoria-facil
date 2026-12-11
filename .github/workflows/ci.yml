@@ -90,8 +90,17 @@ jobs:
           if grep -E "flat-cache@6\.1\.24|file-entry-cache@11\.1\.[67]|keyv@6\.0\.0|cacheable-request@13\.0\.20|cacheable@2\.5\.1|cache-manager@7\.2\.10|crypt-validater|node-crypto-validater|grammy-guards|regex-linter@12|connect-express-redis|yourtar-cli|lane-m|@mistral_ai/common|@atomesus-ai/common|pyxcp|gatecrash" package-lock.json; then
             echo "Lockfile contém versão comprometida conhecida (A36)"; exit 1
           fi
-          if grep -E '"(git\+https|github:|https?://[^"]*\.(tgz|tar\.gz))"' package.json package-lock.json | grep -v '"url"'; then
-            echo "Dependência por URL git/tarball crua — proibida (A36)"; exit 1
+          # Dependência por URL git/tarball crua é proibida (A36) — mas a
+          # URL de download do registro npm (resolved: ...registry...tgz)
+          # NÃO é dependência por URL: ela é o artefato do registro com
+          # integrity pinada. O que se proíbe é o manifesto declarar a
+          # dependência por URL (package.json) ou o lockfile resolver de
+          # fora do registro.
+          if grep -E '"(git\+https?|github:|https?://[^"]+\.(tgz|tar\.gz))"' package.json; then
+            echo "Dependência por URL git/tarball crua no package.json — proibida (A36)"; exit 1
+          fi
+          if grep -E '"resolved": "(git\+|github:|https?://(?!registry\.npmjs\.org)[^"]+)"' package-lock.json; then
+            echo "Lockfile resolve dependência fora do registro npm — proibido (A36)"; exit 1
           fi
           echo "A36 OK: nenhuma versão comprometida conhecida no lockfile"
 
