@@ -41,12 +41,20 @@ describe('InspectionStore (fallback em memória)', () => {
     expect(await store.list()).toHaveLength(0);
   });
 
-  it('clearAll apaga tudo', async () => {
+  it('clearAll apaga tudo e confirma true', async () => {
     const store = new InspectionStore({ forceMemory: true });
     await store.save(valida());
     await store.save(valida());
-    await store.clearAll();
+    expect(await store.clearAll()).toBe(true);
     expect(await store.list()).toHaveLength(0);
+  });
+
+  it('sem IndexedDB de verdade, apagar NÃO confirma sucesso', async () => {
+    // Sem forceMemory e sem IndexedDB no ambiente: o dado poderia estar
+    // no banco — remove/clearAll devolvem false, nunca "apagado".
+    const store = new InspectionStore();
+    expect(await store.remove('qualquer-id')).toBe(false);
+    expect(await store.clearAll()).toBe(false);
   });
 
   it('o objeto devolvido é cópia: mexer nele não corrompe o guardado', async () => {

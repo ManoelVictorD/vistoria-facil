@@ -101,6 +101,27 @@ describe('buildLaudoPdf', () => {
     expect(new TextDecoder('latin1').decode(bytes).startsWith('%PDF-1.4')).toBe(true);
   });
 
+  it('embute TODAS as fotos do item, sem corte silencioso', () => {
+    const v = vistoriaComFotoEAssinatura();
+    v.comodos[0].itens[0].fotos = Array.from({ length: 5 }, (_, i) => ({
+      id: `f${i}`, nome: 'foto.jpg', dados: `data:image/jpeg;base64,${JPEG_1X1}`,
+    }));
+    const text = new TextDecoder('latin1').decode(buildLaudoPdf(v, computeSummary(v)));
+    expect(text.match(/\/Subtype \/Image/g)).toHaveLength(5);
+    expect(text).toContain('Fotos embutidas neste laudo: 5 de 5');
+  });
+
+  it('foto ilegível é declarada no laudo, nunca omitida em silêncio nem quebra', () => {
+    const v = vistoriaComFotoEAssinatura();
+    v.comodos[0].itens[0].fotos.push({ id: 'ruim', nome: 'x.jpg', dados: 'data:image/jpeg;base64,A' });
+    let bytes;
+    expect(() => { bytes = buildLaudoPdf(v, computeSummary(v)); }).not.toThrow();
+    const text = new TextDecoder('latin1').decode(bytes);
+    expect(text).toContain('Fotos embutidas neste laudo: 1 de 2');
+    expect(text).toContain('não puderam ser embutidas');
+    expect(dataUrlToBytes('data:image/jpeg;base64,A')).toBeNull();
+  });
+
   it('rejeita vistoria inválida', () => {
     expect(() => buildLaudoPdf(null, { total: 0 })).toThrow();
   });

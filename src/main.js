@@ -25,7 +25,7 @@ import {
   formatDataBR,
 } from './lib/model.js';
 import { buildLaudoPdf } from './lib/pdf.js';
-import { validatePhotoBytes, sanitizeFileName } from './lib/photos.js';
+import { validatePhotoBytes, sanitizeFileName, MAX_FOTO_BYTES } from './lib/photos.js';
 import { InspectionStore } from './lib/store.js';
 import { SignaturePad } from './lib/signature.js';
 
@@ -68,20 +68,30 @@ function fileNameLaudo(v) {
 
 // ---------- fotos ----------
 async function fileToJpegDataUrl(file) {
+  // Teto ANTES de ler: arquivo gigante nunca entra na memória da aba.
+  if (file.size > MAX_FOTO_BYTES) throw new Error('A foto tem mais de 5 MB.');
   const buffer = new Uint8Array(await file.arrayBuffer());
+  // validatePhotoBytes confere magic bytes E dimensões do cabeçalho
+  // (bomba de descompressão é recusada antes de qualquer decode).
   const check = validatePhotoBytes(buffer, file.size);
   if (!check.ok) throw new Error(check.error);
   const blob = new Blob([buffer], { type: check.type });
+  const max = 1280;
+  const scale = Math.min(1, max / Math.max(check.dimensions.width, check.dimensions.height));
+  const width = Math.max(1, Math.round(check.dimensions.width * scale));
+  const height = Math.max(1, Math.round(check.dimensions.height * scale));
   let bitmap;
   try {
-    bitmap = await createImageBitmap(blob);
+    // Decodifica já reduzido quando o navegador suporta: a imagem
+    // inteira em tamanho original nunca é materializada.
+    bitmap = await createImageBitmap(blob, { resizeWidth: width, resizeHeight: height, resizeQuality: 'high' });
   } catch {
-    throw new Error('Não foi possível ler esta imagem.');
+    try {
+      bitmap = await createImageBitmap(blob);
+    } catch {
+      throw new Error('Não foi possível ler esta imagem.');
+    }
   }
-  const max = 1280;
-  const scale = Math.min(1, max / Math.max(bitmap.width, bitmap.height));
-  const width = Math.max(1, Math.round(bitmap.width * scale));
-  const height = Math.max(1, Math.round(bitmap.height * scale));
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
@@ -621,7 +631,11 @@ async function renderLaudo(id) {
   btnExcluir.type = 'button';
   btnExcluir.addEventListener('click', async () => {
     if (!window.confirm(`Excluir a vistoria "${vistoria.imovel}"? As fotos e as assinaturas também serão apagadas deste aparelho.`)) return;
-    await store.remove(vistoria.id);
+    const apagou = await store.remove(vistoria.id);
+    if (!apagou) {
+      toast('Não foi possível excluir: o armazenamento deste aparelho não confirmou a exclusão. A vistoria continua guardada — tente de novo.');
+      return;
+    }
     toast('Vistoria excluída.');
     window.location.hash = '#/historico';
   });
@@ -671,7 +685,11 @@ async function renderHistorico() {
   btnApagar.type = 'button';
   btnApagar.addEventListener('click', async () => {
     if (!window.confirm('Apagar TODAS as vistorias deste aparelho?')) return;
-    await store.clearAll();
+    const apagou = await store.clearAll();
+    if (!apagou) {
+      toast('Não foi possível apagar: o armazenamento deste aparelho não confirmou a exclusão. As vistorias continuam guardadas — tente de novo.');
+      return;
+    }
     toast('Todas as vistorias foram apagadas.');
     window.location.hash = '#/';
   });
@@ -719,7 +737,7 @@ atualizarSeloRede();
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => {
+    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {
       // Sem service worker o app continua funcionando online; offline
       // parcial. Nunca deixar a falha virar mensagem no console (A39).
     });

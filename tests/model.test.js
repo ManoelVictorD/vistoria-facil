@@ -107,6 +107,35 @@ describe('validateInspection', () => {
     expect(validateInspection(v).ok).toBe(false);
   });
 
+  it('rejeita data que não existe no calendário (31 de fevereiro)', () => {
+    const v = baseValida();
+    v.data = '2026-02-31';
+    expect(validateInspection(v).ok).toBe(false);
+    v.data = '2024-02-29'; // ano bissexto: existe
+    expect(validateInspection(v).ok).toBe(true);
+    expect(createInspection({ data: '2026-02-31' }).data).not.toBe('2026-02-31');
+  });
+
+  it('rejeita ponto de assinatura NaN/Infinity', () => {
+    const v = baseValida();
+    v.assinaturas.locador = [[{ x: Number.NaN, y: 0.5 }]];
+    expect(validateInspection(v).ok).toBe(false);
+    v.assinaturas.locador = [[{ x: 0.5, y: Number.POSITIVE_INFINITY }]];
+    expect(validateInspection(v).ok).toBe(false);
+  });
+
+  it('rejeita foto com base64 inválido ou acima do teto', () => {
+    const v = baseValida();
+    v.comodos[0].itens[0].fotos = [{ id: 'f1', dados: 'data:image/jpeg;base64,A' }];
+    expect(validateInspection(v).ok).toBe(false);
+    v.comodos[0].itens[0].fotos = [{ id: 'f1', dados: 'data:image/jpeg;base64,####' }];
+    expect(validateInspection(v).ok).toBe(false);
+    // Base64 válido e com magic JPEG, mas decodifica acima de 5 MB.
+    const gigante = `data:image/jpeg;base64,/9j/${'A'.repeat(7_000_000)}`;
+    v.comodos[0].itens[0].fotos = [{ id: 'f1', dados: gigante }];
+    expect(validateInspection(v).ok).toBe(false);
+  });
+
   it('não quebra com entrada nula ou de outro tipo', () => {
     for (const entrada of [null, undefined, 42, 'texto', [], true]) {
       expect(() => validateInspection(entrada)).not.toThrow();

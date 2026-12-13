@@ -84,9 +84,14 @@ export function jpegDimensions(bytes) {
 
 export function dataUrlToBytes(dataUrl) {
   if (typeof dataUrl !== 'string') return null;
-  const match = /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(dataUrl.trim());
-  if (!match) return null;
-  const bin = atob(match[1]);
+  const match = /^data:image\/jpeg;base64,([A-Za-z0-9+/]+={0,2})$/.exec(dataUrl.trim());
+  if (!match || match[1].length % 4 !== 0) return null;
+  let bin;
+  try {
+    bin = atob(match[1]);
+  } catch {
+    return null; // base64 inválido nunca derruba a geração do laudo
+  }
   const bytes = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
   return bytes;
@@ -136,10 +141,13 @@ class Page {
     const drawn = [];
     for (const stroke of strokes ?? []) {
       if (!Array.isArray(stroke) || stroke.length < 2) continue;
-      const pts = stroke.map((p) => [
-        x0 + 6 + p.x * (boxW - 12),
-        yBottom + 6 + (1 - p.y) * (boxH - 12),
-      ]);
+      const pts = stroke
+        .filter((p) => p && Number.isFinite(p.x) && Number.isFinite(p.y))
+        .map((p) => [
+          x0 + 6 + Math.min(1, Math.max(0, p.x)) * (boxW - 12),
+          yBottom + 6 + (1 - Math.min(1, Math.max(0, p.y))) * (boxH - 12),
+        ]);
+      if (pts.length < 2) continue;
       drawn.push(`${pts[0][0].toFixed(2)} ${pts[0][1].toFixed(2)} m`);
       for (let i = 1; i < pts.length; i += 1) {
         drawn.push(`${pts[i][0].toFixed(2)} ${pts[i][1].toFixed(2)} l`);
@@ -171,6 +179,25 @@ export function buildLaudoPdf(vistoria, resumo) {
     if (page.needsSpace(px)) nextPage();
   };
 
+  // TODAS as fotos entram no laudo (sem corte por item). Foto ilegível
+  // é contada e declarada no resumo — nunca omitida em silêncio.
+  const fotosDecodificadas = new Map();
+  let totalFotos = 0;
+  let fotosEmbutidas = 0;
+  for (const comodo of vistoria.comodos ?? []) {
+    for (const item of comodo.itens ?? []) {
+      for (const foto of item.fotos ?? []) {
+        totalFotos += 1;
+        const bytes = foto ? dataUrlToBytes(foto.dados) : null;
+        const dims = bytes ? jpegDimensions(bytes) : null;
+        const decodificada = bytes && dims ? { bytes, dims } : null;
+        fotosDecodificadas.set(foto, decodificada);
+        if (decodificada) fotosEmbutidas += 1;
+      }
+    }
+  }
+  const fotosOmitidas = totalFotos - fotosEmbutidas;
+
   // Cabeçalho
   page.text('VISTORIA FÁCIL', 20, true);
   page.text(`Laudo de vistoria — ${vistoria.finalidade === 'saida' ? 'Saída' : 'Entrada'}`, 13, true);
@@ -182,9 +209,16 @@ export function buildLaudoPdf(vistoria, resumo) {
   page.paragraph(`Locatário(a): ${vistoria.locatario}`, 11);
   page.gap(4);
   page.paragraph(
-    `Resumo: ${resumo.total} itens verificados — ${resumo.bom} em bom estado, ${resumo.regular} regulares, ${resumo.ruim} em mau estado, ${resumo.na} não se aplicam. Fotos anexadas: ${resumo.fotos}.`,
+    `Resumo: ${resumo.total} itens verificados — ${resumo.bom} em bom estado, ${resumo.regular} regulares, ${resumo.ruim} em mau estado, ${resumo.na} não se aplicam. Fotos embutidas neste laudo: ${fotosEmbutidas} de ${totalFotos}.`,
     10,
   );
+  if (fotosOmitidas > 0) {
+    page.paragraph(
+      `Atenção: ${fotosOmitidas} foto(s) arquivada(s) não puderam ser embutidas neste laudo (arquivo ilegível ou corrompido). Confira as fotos no aplicativo antes de assinar.`,
+      10,
+      true,
+    );
+  }
   page.line();
 
   const images = []; // { bytes, width, height }
@@ -196,11 +230,10 @@ export function buildLaudoPdf(vistoria, resumo) {
       const label = STATUS_LABEL[item.status] ?? item.status;
       page.text(`${item.nome} — ${label}`, 11, true);
       if (item.obs) page.paragraph(`Observação: ${item.obs}`, 10);
-      const fotos = (item.fotos ?? []).slice(0, 2);
-      for (const foto of fotos) {
-        const bytes = dataUrlToBytes(foto.dados);
-        const dims = bytes ? jpegDimensions(bytes) : null;
-        if (!bytes || !dims) continue;
+      for (const foto of item.fotos ?? []) {
+        const decodificada = fotosDecodificadas.get(foto);
+        if (!decodificada) continue; // já declarada no resumo
+        const { bytes, dims } = decodificada;
         // Reserva o espaço na página AGORA (antes de desenhar o texto
         // seguinte) para a foto nunca cobrir texto nem sair da página.
         ensure(170);
@@ -229,7 +262,7 @@ export function buildLaudoPdf(vistoria, resumo) {
   page.signatureBox(vistoria.assinaturas?.locatario, `Locatário(a) — ${vistoria.locatario}`);
   page.gap(8);
   page.paragraph(
-    'As partes declaram que conferiram o estado do imóvel descrito neste laudo e concordam com os registros acima, incluindo as fotografias arquivadas na vistoria.',
+    'As partes declaram que conferiram o estado do imóvel descrito neste laudo e concordam com os registros acima, incluindo as fotografias embutidas neste documento.',
     9,
   );
 

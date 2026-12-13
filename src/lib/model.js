@@ -2,6 +2,8 @@
 // Testado em tests/model.test.js. Toda entrada externa passa por aqui
 // antes de tocar o armazenamento (baseline A9/A10).
 
+import { MAX_FOTO_BYTES } from './photos.js';
+
 export const APP_VERSION = '1.0.0';
 
 export const STATUS = Object.freeze({
@@ -34,6 +36,8 @@ export const MAX_OBS = 500;
 export const MAX_FOTOS_POR_ITEM = 20;
 export const MAX_FOTOS_POR_VISTORIA = 200;
 export const MAX_TEXTO = 200;
+// Foto guardada é JPEG re-encodado (1280px): teto de bytes decodificados
+// é o mesmo da foto original (photos.js) — acima disso é dado adulterado.
 
 // Modelo de cômodos: cada cômodo nasce com os itens que um vistoriador
 // realmente confere. O usuário pode acrescentar itens próprios.
@@ -84,6 +88,33 @@ export function createRoom(template) {
   };
 }
 
+// Data de calendário REAL: "2026-02-31" não existe (Date.parse rola
+// para março e aceitaria — aqui o roundtrip UTC reprova).
+export function dataRealValida(valor) {
+  if (typeof valor !== 'string') return false;
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(valor);
+  if (!m) return false;
+  const ano = Number(m[1]); const mes = Number(m[2]); const dia = Number(m[3]);
+  if (mes < 1 || mes > 12 || dia < 1 || dia > 31) return false;
+  const d = new Date(Date.UTC(ano, mes - 1, dia));
+  return d.getUTCFullYear() === ano && d.getUTCMonth() === mes - 1 && d.getUTCDate() === dia;
+}
+
+// Foto guardada: data URL JPEG com base64 estrito, tamanho dentro do
+// teto e magic bytes de JPEG (base64 de FF D8 FF começa com "/9j/").
+export function fotoDadosValidos(dados) {
+  if (typeof dados !== 'string') return false;
+  const prefixo = 'data:image/jpeg;base64,';
+  if (!dados.startsWith(prefixo)) return false;
+  const base64 = dados.slice(prefixo.length);
+  if (!base64.startsWith('/9j/')) return false;
+  if (base64.length % 4 !== 0) return false;
+  if (!/^[A-Za-z0-9+/]+={0,2}$/.test(base64)) return false;
+  const padding = base64.endsWith('==') ? 2 : base64.endsWith('=') ? 1 : 0;
+  const bytesDecodificados = (base64.length / 4) * 3 - padding;
+  return bytesDecodificados > 0 && bytesDecodificados <= MAX_FOTO_BYTES;
+}
+
 export function createInspection(dados = {}) {
   const agora = new Date().toISOString();
   return {
@@ -93,9 +124,7 @@ export function createInspection(dados = {}) {
     imovel: cleanText(dados.imovel),
     endereco: cleanText(dados.endereco),
     tipo: TIPOS_IMOVEL.includes(dados.tipo) ? dados.tipo : 'Apartamento',
-    data: typeof dados.data === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(dados.data)
-      ? dados.data
-      : agora.slice(0, 10),
+    data: dataRealValida(dados.data) ? dados.data : agora.slice(0, 10),
     locador: cleanText(dados.locador),
     locatario: cleanText(dados.locatario),
     observacoesGerais: cleanTextLong(dados.observacoesGerais ?? ''),
@@ -132,7 +161,7 @@ export function validateInspection(v) {
     errors.push('Endereço é obrigatório (mínimo 5 caracteres).');
   }
   if (!TIPOS_IMOVEL.includes(v.tipo)) errors.push('Tipo de imóvel inválido.');
-  if (typeof v.data !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(v.data) || Number.isNaN(Date.parse(`${v.data}T00:00:00Z`))) {
+  if (!dataRealValida(v.data)) {
     errors.push('Data da vistoria inválida (use AAAA-MM-DD).');
   }
   if (typeof v.locador !== 'string' || v.locador.trim().length < 2) {
@@ -186,7 +215,8 @@ export function validateInspection(v) {
           totalFotos += item.fotos.length;
           for (const foto of item.fotos) {
             if (!foto || typeof foto !== 'object' || typeof foto.id !== 'string'
-              || typeof foto.dados !== 'string' || !foto.dados.startsWith('data:image/jpeg;base64,')) {
+              || foto.id.length === 0 || foto.id.length > 120
+              || !fotoDadosValidos(foto.dados)) {
               errors.push(`Foto inválida no item "${item.nome ?? '?'}".`);
             }
           }
@@ -210,7 +240,9 @@ export function validateInspection(v) {
           break;
         }
         for (const p of stroke) {
-          if (!p || typeof p.x !== 'number' || typeof p.y !== 'number'
+          // Number.isFinite reprova NaN/Infinity (comparação com NaN é
+          // sempre falsa e o ponto passaria).
+          if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y)
             || p.x < 0 || p.x > 1 || p.y < 0 || p.y > 1) {
             errors.push(`Ponto de assinatura de ${parte} fora do intervalo 0–1.`);
             break;
@@ -277,7 +309,7 @@ export function isAssinado(v) {
 }
 
 export function formatDataBR(iso) {
-  if (typeof iso !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return '—';
+  if (!dataRealValida(iso)) return '—';
   const [ano, mes, dia] = iso.split('-');
   return `${dia}/${mes}/${ano}`;
 }

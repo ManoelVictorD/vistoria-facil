@@ -121,3 +121,12 @@ describe('service worker — só shell e assets entram no cache (A29)', () => {
     expect(puts).toEqual([]);
   });
 });
+
+describe('service worker — atualização (A29)', () => {
+  it('cache com nome versionado girado e registro sem cache HTTP do worker', () => {
+    expect(SW).toMatch(/const CACHE_NAME = 'vistoria-facil-v\d+';/);
+    expect(SW).not.toContain("'vistoria-facil-v1'");
+    const main = readFileSync(join(here, '..', 'src', 'main.js'), 'utf8');
+    expect(main).toContain("register('./sw.js', { updateViaCache: 'none' })");
+  });
+});

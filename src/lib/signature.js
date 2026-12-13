@@ -29,9 +29,13 @@ export class SignaturePad {
 
   point(event) {
     const rect = this.canvas.getBoundingClientRect();
+    // Canvas sem largura/altura (oculto, layout pendente): divisão por
+    // zero geraria NaN — ponto cai para a origem, nunca NaN.
+    const x = rect.width > 0 ? (event.clientX - rect.left) / rect.width : 0;
+    const y = rect.height > 0 ? (event.clientY - rect.top) / rect.height : 0;
     return {
-      x: Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width)),
-      y: Math.min(1, Math.max(0, (event.clientY - rect.top) / rect.height)),
+      x: Number.isFinite(x) ? Math.min(1, Math.max(0, x)) : 0,
+      y: Number.isFinite(y) ? Math.min(1, Math.max(0, y)) : 0,
     };
   }
 
@@ -82,7 +86,7 @@ export class SignaturePad {
 
   setStrokes(strokes) {
     this.strokes = Array.isArray(strokes)
-      ? strokes.filter((s) => Array.isArray(s)).map((s) => s.filter((p) => p && typeof p.x === 'number' && typeof p.y === 'number'))
+      ? strokes.filter((s) => Array.isArray(s)).map((s) => s.filter((p) => p && Number.isFinite(p.x) && Number.isFinite(p.y)))
       : [];
     this.redraw();
   }

@@ -138,41 +138,84 @@ export class InspectionStore {
     }
   }
 
+  // Banco para APAGAR: mesmo degradado para memória, tenta o IndexedDB
+  // de verdade — dado pessoal pode estar lá. Só memória forçada (teste)
+  // é autoritativa; fallback de memória NÃO prova eliminação.
+  async dbParaApagar() {
+    if (this.forceMemory) throw new Error('IndexedDB indisponível');
+    if (this.dbPromise) {
+      try {
+        return await this.dbPromise;
+      } catch {
+        this.dbPromise = null; // tenta abrir de novo, uma vez
+      }
+    }
+    this.dbPromise = openDb();
+    try {
+      const db = await this.dbPromise;
+      this.usingMemory = false;
+      return db;
+    } catch (error) {
+      this.dbPromise = null;
+      throw error;
+    }
+  }
+
+  // true SÓ se apagou de verdade (e conferiu relendo). Falha no
+  // IndexedDB devolve false — nunca confirma eliminação que não houve
+  // (LGPD art. 18: o dado não pode continuar lá com o usuário achando
+  // que apagou).
   async remove(id) {
     if (typeof id !== 'string' || id.length === 0) return false;
-    if (this.usingMemory) return this.memory.delete(id);
+    if (this.forceMemory) return this.memory.delete(id);
     try {
-      const db = await this.db();
+      const db = await this.dbParaApagar();
       const store = await tx(db, 'readwrite');
       await new Promise((resolve, reject) => {
         const req = store.delete(id);
         req.onsuccess = () => resolve();
         req.onerror = () => reject(req.error ?? new Error('Falha ao excluir'));
       });
+      const leitura = await tx(db, 'readonly');
+      const restante = await new Promise((resolve, reject) => {
+        const req = leitura.get(id);
+        req.onsuccess = () => resolve(req.result ?? null);
+        req.onerror = () => reject(req.error ?? new Error('Falha ao conferir exclusão'));
+      });
+      if (restante !== null) return false;
+      this.memory.delete(id);
       return true;
     } catch {
-      this.usingMemory = true;
-      return this.memory.delete(id);
+      return false;
     }
   }
 
   // Apaga TUDO (LGPD art. 18 — eliminação dos dados, local e imediata).
+  // true só com o banco conferido vazio depois do clear.
   async clearAll() {
-    if (this.usingMemory) {
+    if (this.forceMemory) {
       this.memory.clear();
-      return;
+      return true;
     }
     try {
-      const db = await this.db();
+      const db = await this.dbParaApagar();
       const store = await tx(db, 'readwrite');
       await new Promise((resolve, reject) => {
         const req = store.clear();
         req.onsuccess = () => resolve();
         req.onerror = () => reject(req.error ?? new Error('Falha ao apagar'));
       });
-    } catch {
-      this.usingMemory = true;
+      const leitura = await tx(db, 'readonly');
+      const restantes = await new Promise((resolve, reject) => {
+        const req = leitura.getAll();
+        req.onsuccess = () => resolve(req.result ?? []);
+        req.onerror = () => reject(req.error ?? new Error('Falha ao conferir exclusão'));
+      });
+      if (restantes.length > 0) return false;
       this.memory.clear();
+      return true;
+    } catch {
+      return false;
     }
   }
 }
