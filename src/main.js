@@ -27,6 +27,7 @@ import {
 import { buildLaudoPdf } from './lib/pdf.js';
 import { validatePhotoBytes, sanitizeFileName, MAX_FOTO_BYTES } from './lib/photos.js';
 import { InspectionStore } from './lib/store.js';
+import { parseImportacao, MAX_IMPORTACAO_BYTES } from './lib/backup.js';
 import { SignaturePad } from './lib/signature.js';
 
 const store = new InspectionStore();
@@ -677,6 +678,54 @@ async function renderHistorico() {
   };
   busca.addEventListener('input', render);
   render();
+
+  const painelImportar = el('section', null, 'painel');
+  painelImportar.appendChild(el('h2', 'Importar backup (JSON)'));
+  painelImportar.appendChild(el('p', 'Restaura uma vistoria exportada em JSON (deste ou de outro aparelho). Arquivo inválido é recusado inteiro; se a vistoria já existir aqui, você confirma antes de substituir.'));
+  const arquivo = document.createElement('input');
+  arquivo.type = 'file';
+  arquivo.accept = 'application/json,.json';
+  arquivo.setAttribute('aria-label', 'Importar backup de vistoria em JSON');
+  arquivo.addEventListener('change', async () => {
+    const file = arquivo.files?.[0];
+    if (!file) return;
+    // Teto ANTES de ler: arquivo gigante nunca entra na memória da aba.
+    if (file.size > MAX_IMPORTACAO_BYTES) {
+      toast('Arquivo grande demais para importar.');
+      return;
+    }
+    const resultado = parseImportacao(await file.text());
+    if (!resultado.ok) {
+      toast(resultado.motivo);
+      return;
+    }
+    const existentes = new Set(lista.map((v) => v.id));
+    const colisoes = resultado.vistorias.filter((v) => existentes.has(v.id));
+    let substituir = false;
+    if (colisoes.length > 0) {
+      substituir = window.confirm(
+        `${colisoes.length} vistoria(s) do arquivo já existe(m) neste aparelho. Substituir pela versão do backup?`,
+      );
+    }
+    let importadas = 0;
+    let puladas = 0;
+    for (const vistoria of resultado.vistorias) {
+      if (existentes.has(vistoria.id) && !substituir) {
+        puladas += 1;
+        continue;
+      }
+      await store.save(vistoria);
+      importadas += 1;
+    }
+    toast(
+      puladas > 0
+        ? `${importadas} vistoria(s) importada(s); ${puladas} já existente(s) mantida(s).`
+        : `${importadas} vistoria(s) importada(s) e restaurada(s) neste aparelho.`,
+    );
+    route();
+  });
+  painelImportar.appendChild(arquivo);
+  app.appendChild(painelImportar);
 
   const zonaPerigo = el('section', null, 'painel');
   zonaPerigo.appendChild(el('h2', 'Apagar tudo'));

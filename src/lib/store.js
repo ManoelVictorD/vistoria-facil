@@ -30,15 +30,22 @@ function openDb() {
   });
 }
 
+// tx devolve { store, done }: `done` só resolve no oncomplete da
+// transação (commit de verdade) e rejeita em onerror/onabort. Quem grava
+// aguarda os dois — sucesso do request NÃO é prova de commit (auditoria
+// 14/12/2026: abort posterior perdia a vistoria já confirmada na UI).
 function tx(db, mode) {
-  return new Promise((resolve, reject) => {
-    const transaction = db.transaction(STORE, mode);
-    const store = transaction.objectStore(STORE);
+  const transaction = db.transaction(STORE, mode);
+  const store = transaction.objectStore(STORE);
+  const done = new Promise((resolve, reject) => {
     transaction.oncomplete = () => resolve();
     transaction.onerror = () => reject(transaction.error ?? new Error('Transação local falhou'));
     transaction.onabort = () => reject(transaction.error ?? new Error('Transação local abortada'));
-    resolve(store);
   });
+  // Se o request falhar antes, quem chama pode não aguardar `done`:
+  // sem este catch viraria unhandledRejection (console sujo, A39).
+  done.catch(() => {});
+  return { store, done };
 }
 
 export class InspectionStore {
@@ -71,12 +78,13 @@ export class InspectionStore {
     }
     try {
       const db = await this.db();
-      const store = await tx(db, 'readwrite');
+      const { store, done } = tx(db, 'readwrite');
       await new Promise((resolve, reject) => {
         const req = store.put(copia);
         req.onsuccess = () => resolve();
         req.onerror = () => reject(req.error ?? new Error('Falha ao salvar'));
       });
+      await done; // só confirma depois do commit da transação
       return structuredClone(copia);
     } catch {
       // IndexedDB falhou (cota, modo privado): cai para memória e avisa
@@ -95,12 +103,13 @@ export class InspectionStore {
     }
     try {
       const db = await this.db();
-      const store = await tx(db, 'readonly');
+      const { store, done } = tx(db, 'readonly');
       const value = await new Promise((resolve, reject) => {
         const req = store.get(id);
         req.onsuccess = () => resolve(req.result ?? null);
         req.onerror = () => reject(req.error ?? new Error('Falha ao ler'));
       });
+      await done;
       if (!value) return null;
       // Dado antigo ou corrompido nunca quebra a tela: valida e descarta
       // o que não passa (A10).
@@ -120,12 +129,13 @@ export class InspectionStore {
     }
     try {
       const db = await this.db();
-      const store = await tx(db, 'readonly');
+      const { store, done } = tx(db, 'readonly');
       const values = await new Promise((resolve, reject) => {
         const req = store.getAll();
         req.onsuccess = () => resolve(req.result ?? []);
         req.onerror = () => reject(req.error ?? new Error('Falha ao listar'));
       });
+      await done;
       return values
         .filter((v) => validateInspection(v).ok)
         .map((v) => structuredClone(v))
@@ -170,18 +180,20 @@ export class InspectionStore {
     if (this.forceMemory) return this.memory.delete(id);
     try {
       const db = await this.dbParaApagar();
-      const store = await tx(db, 'readwrite');
+      const { store, done } = tx(db, 'readwrite');
       await new Promise((resolve, reject) => {
         const req = store.delete(id);
         req.onsuccess = () => resolve();
         req.onerror = () => reject(req.error ?? new Error('Falha ao excluir'));
       });
-      const leitura = await tx(db, 'readonly');
+      await done;
+      const { store: leitura, done: leituraDone } = tx(db, 'readonly');
       const restante = await new Promise((resolve, reject) => {
         const req = leitura.get(id);
         req.onsuccess = () => resolve(req.result ?? null);
         req.onerror = () => reject(req.error ?? new Error('Falha ao conferir exclusão'));
       });
+      await leituraDone;
       if (restante !== null) return false;
       this.memory.delete(id);
       return true;
@@ -199,18 +211,20 @@ export class InspectionStore {
     }
     try {
       const db = await this.dbParaApagar();
-      const store = await tx(db, 'readwrite');
+      const { store, done } = tx(db, 'readwrite');
       await new Promise((resolve, reject) => {
         const req = store.clear();
         req.onsuccess = () => resolve();
         req.onerror = () => reject(req.error ?? new Error('Falha ao apagar'));
       });
-      const leitura = await tx(db, 'readonly');
+      await done;
+      const { store: leitura, done: leituraDone } = tx(db, 'readonly');
       const restantes = await new Promise((resolve, reject) => {
         const req = leitura.getAll();
         req.onsuccess = () => resolve(req.result ?? []);
         req.onerror = () => reject(req.error ?? new Error('Falha ao conferir exclusão'));
       });
+      await leituraDone;
       if (restantes.length > 0) return false;
       this.memory.clear();
       return true;
