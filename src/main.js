@@ -624,8 +624,12 @@ async function renderLaudo(id) {
     copia.criadoEm = new Date().toISOString();
     copia.atualizadoEm = copia.criadoEm;
     copia.assinaturas = { locador: [], locatario: [] };
-    await store.save(copia);
-    toast('Vistoria duplicada (sem assinaturas).');
+    const salva = await store.save(copia);
+    if (salva && salva._somenteMemoria) {
+      toast('Cópia criada só na memória desta aba: o armazenamento do aparelho falhou e ela some ao recarregar.');
+    } else {
+      toast('Vistoria duplicada (sem assinaturas).');
+    }
     window.location.hash = `#/editar/${copia.id}`;
   });
   const btnExcluir = el('button', 'Excluir vistoria', 'btn btn-perigo');
@@ -709,19 +713,25 @@ async function renderHistorico() {
     }
     let importadas = 0;
     let puladas = 0;
+    let soMemoria = 0;
     for (const vistoria of resultado.vistorias) {
       if (existentes.has(vistoria.id) && !substituir) {
         puladas += 1;
         continue;
       }
-      await store.save(vistoria);
-      importadas += 1;
+      const salva = await store.save(vistoria);
+      if (salva && salva._somenteMemoria) soMemoria += 1;
+      else importadas += 1;
     }
-    toast(
-      puladas > 0
-        ? `${importadas} vistoria(s) importada(s); ${puladas} já existente(s) mantida(s).`
-        : `${importadas} vistoria(s) importada(s) e restaurada(s) neste aparelho.`,
-    );
+    if (soMemoria > 0) {
+      toast(`${soMemoria} vistoria(s) ficou(aram) só na memória desta aba (armazenamento do aparelho falhou) e some(m) ao recarregar; ${importadas} restaurada(s) de fato.`);
+    } else {
+      toast(
+        puladas > 0
+          ? `${importadas} vistoria(s) importada(s); ${puladas} já existente(s) mantida(s).`
+          : `${importadas} vistoria(s) importada(s) e restaurada(s) neste aparelho.`,
+      );
+    }
     route();
   });
   painelImportar.appendChild(arquivo);
