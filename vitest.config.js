@@ -7,7 +7,7 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['text'],
       include: ['src/lib/**'],
-      thresholds: { statements: 68, branches: 68, functions: 56, lines: 72 },
+      thresholds: { statements: 71, branches: 71, functions: 59, lines: 75 },
     },
     environment: 'node',
   },
