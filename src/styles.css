@@ -329,3 +329,11 @@ select.status { width: auto; min-width: 150px; }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }
+
+/* Personalidade onda 3 (16/12/2026): prancheta de vistoria — direção própria, fora do esqueleto repetido. */
+body{background-image:repeating-linear-gradient(180deg,transparent 0 27px,#713f1218 27px 28px)}
+h1,h2{font-family:inherit;letter-spacing:-.02em}
+section,article,.card,.cartao{border-radius:8px}
+button,.botao{border-radius:8px}
+header{border-bottom:4px solid #713f12}
+table{display:block;max-width:100%;overflow-x:auto}
