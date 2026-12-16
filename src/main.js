@@ -25,10 +25,11 @@ import {
   formatDataBR,
 } from './lib/model.js';
 import { buildLaudoPdf } from './lib/pdf.js';
-import { validatePhotoBytes, sanitizeFileName, MAX_FOTO_BYTES } from './lib/photos.js';
+import { sanitizeFileName } from './lib/photos.js';
 import { InspectionStore } from './lib/store.js';
 import { parseImportacao, MAX_IMPORTACAO_BYTES } from './lib/backup.js';
 import { SignaturePad } from './lib/signature.js';
+import { el, downloadBlob, fileNameLaudo, fileToJpegDataUrl, findItem } from './ui-helpers.js';
 
 const store = new InspectionStore();
 const app = document.getElementById('app');
@@ -42,70 +43,6 @@ function toast(msg) {
   toastEl.classList.add('visivel');
   if (toastTimer) clearTimeout(toastTimer);
   toastTimer = setTimeout(() => toastEl.classList.remove('visivel'), 3200);
-}
-
-function el(tag, text, className) {
-  const node = document.createElement(tag);
-  if (text !== undefined && text !== null) node.textContent = text;
-  if (className) node.className = className;
-  return node;
-}
-
-function downloadBlob(blob, filename) {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 5000);
-}
-
-function fileNameLaudo(v) {
-  const base = sanitizeFileName(`${v.imovel || 'vistoria'}-${v.data || ''}`).replace(/\.jpg$/i, '');
-  return `laudo-${base || 'vistoria'}.pdf`;
-}
-
-// ---------- fotos ----------
-async function fileToJpegDataUrl(file) {
-  // Teto ANTES de ler: arquivo gigante nunca entra na memória da aba.
-  if (file.size > MAX_FOTO_BYTES) throw new Error('A foto tem mais de 5 MB.');
-  const buffer = new Uint8Array(await file.arrayBuffer());
-  // validatePhotoBytes confere magic bytes E dimensões do cabeçalho
-  // (bomba de descompressão é recusada antes de qualquer decode).
-  const check = validatePhotoBytes(buffer, file.size);
-  if (!check.ok) throw new Error(check.error);
-  const blob = new Blob([buffer], { type: check.type });
-  const max = 1280;
-  const scale = Math.min(1, max / Math.max(check.dimensions.width, check.dimensions.height));
-  const width = Math.max(1, Math.round(check.dimensions.width * scale));
-  const height = Math.max(1, Math.round(check.dimensions.height * scale));
-  let bitmap;
-  try {
-    // Decodifica já reduzido quando o navegador suporta: a imagem
-    // inteira em tamanho original nunca é materializada.
-    bitmap = await createImageBitmap(blob, { resizeWidth: width, resizeHeight: height, resizeQuality: 'high' });
-  } catch {
-    try {
-      bitmap = await createImageBitmap(blob);
-    } catch {
-      throw new Error('Não foi possível ler esta imagem.');
-    }
-  }
-  const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = height;
-  const ctx = canvas.getContext('2d');
-  ctx.drawImage(bitmap, 0, 0, width, height);
-  if (typeof bitmap.close === 'function') bitmap.close();
-  return canvas.toDataURL('image/jpeg', 0.82);
-}
-
-function findItem(vistoria, comodoId, itemId) {
-  const comodo = vistoria.comodos.find((c) => c.id === comodoId);
-  if (!comodo) return null;
-  return comodo.itens.find((i) => i.id === itemId) ?? null;
 }
 
 async function saveDraft(silent = true) {
@@ -138,7 +75,7 @@ function route() {
       a.setAttribute('aria-current', 'page');
     }
   });
-  app.innerHTML = '';
+  app.replaceChildren();
   if (path === 'nova' || (path === 'editar' && param)) {
     renderEditor(param || null);
   } else if (path === 'laudo' && param) {
@@ -401,7 +338,7 @@ function renderComodo(comodo, onChange) {
   details.appendChild(corpo);
 
   const renderItens = () => {
-    corpo.innerHTML = '';
+    corpo.replaceChildren();
     for (const item of comodo.itens) {
       const box = el('div', null, 'item-vistoria');
       const linha = el('div', null, 'linha-item');
@@ -669,7 +606,7 @@ async function renderHistorico() {
     lista = [];
   }
   const render = () => {
-    listaEl.innerHTML = '';
+    listaEl.replaceChildren();
     const termo = busca.value.trim().toLowerCase();
     const filtrada = termo
       ? lista.filter((v) => [v.imovel, v.endereco, v.locador, v.locatario].some((campo) => String(campo ?? '').toLowerCase().includes(termo)))

@@ -1,0 +1,9 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`elevação — acessibilidade, visual, performance > snapshot estrutural da página (ids em ordem) 1`] = `
+[
+  "selo-rede",
+  "app",
+  "toast",
+]
+`;
