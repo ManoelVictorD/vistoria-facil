@@ -59,7 +59,7 @@ self.addEventListener('fetch', (event) => {
           // e o IndexedDB é o único lugar de dado do usuário.
           const url = new URL(request.url);
           const path = url.pathname;
-          // './' vira '' no replace e TODO caminho termina com '' — sem
+          // './' vira '' no replace e todo caminho termina com '' — sem
           // o filtro abaixo, isShell seria sempre true e QUALQUER GET
           // same-origin entraria no cache, e a invariante A29 ("só
           // shell/assets, nunca dado") seria letra morta (achado da

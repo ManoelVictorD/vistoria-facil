@@ -221,7 +221,8 @@ export function buildLaudoPdf(vistoria, resumo) {
   }
   page.line();
 
-  const images = []; // { bytes, width, height }
+  /** @type {any[]} */
+  const images = []; // { bytes, width, height, objNum }
   for (const comodo of vistoria.comodos ?? []) {
     ensure(90);
     page.text(comodo.nome, 13, true);
