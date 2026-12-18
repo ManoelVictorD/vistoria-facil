@@ -22,14 +22,16 @@
     "console-check": "node scripts/console-check.mjs",
     "dev": "vite",
     "fuzz": "node scripts/fuzz.mjs",
-    "lint": "node --check src/main.js && node --check src/lib/model.js && node --check src/lib/pdf.js && node --check src/lib/photos.js && node --check src/lib/store.js && node --check src/lib/backup.js && node --check src/lib/signature.js && node --check scripts/console-check.mjs && node --check scripts/fuzz.mjs && node --check scripts/zap-check.mjs && node --check scripts/serve.mjs && node --check src/ui-helpers.js",
+    "lint": "node scripts/lint-real.mjs",
     "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "test:mutation": "stryker run",
     "test:visual-qa": "node scripts/visual-qa.mjs",
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json",
+    "teclado-check": "node scripts/teclado-check.mjs",
+    "format-check": "node scripts/format-check.mjs"
   },
   "type": "module",
   "version": "1.0.0",

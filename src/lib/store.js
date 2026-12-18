@@ -8,6 +8,7 @@
 // app. As vistorias vivem só no IndexedDB, e a exportação é explícita.
 
 import { validateInspection } from './model.js';
+import { cifrarTexto, decifrarTexto, ehCifrado } from './cofre.js';
 
 const DB_NAME = 'vistoria-facil';
 const DB_VERSION = 1;
@@ -78,9 +79,12 @@ export class InspectionStore {
     }
     try {
       const db = await this.db();
+      // Cofre (ESP-13): no IndexedDB vai só o registro cifrado AES-GCM.
+      const registro = { id: copia.id, atualizadoEm: copia.atualizadoEm,
+        __cofreTexto: await cifrarTexto(JSON.stringify(copia), 'cofre-vistoria-facil') };
       const { store, done } = tx(db, 'readwrite');
       await new Promise((resolve, reject) => {
-        const req = store.put(copia);
+        const req = store.put(registro);
         req.onsuccess = () => resolve();
         req.onerror = () => reject(req.error ?? new Error('Falha ao salvar'));
       });
@@ -111,9 +115,12 @@ export class InspectionStore {
       });
       await done;
       if (!value) return null;
+      const claro = value.__cofreTexto && ehCifrado(value.__cofreTexto)
+        ? await decifrarTexto(value.__cofreTexto, 'cofre-vistoria-facil') : null;
+      const vistoria = claro ? JSON.parse(claro) : value;
       // Dado antigo ou corrompido nunca quebra a tela: valida e descarta
       // o que não passa (A10).
-      return validateInspection(value).ok ? structuredClone(value) : null;
+      return validateInspection(vistoria).ok ? structuredClone(vistoria) : null;
     } catch {
       this.usingMemory = true;
       const found = this.memory.get(id);
@@ -136,7 +143,14 @@ export class InspectionStore {
         req.onerror = () => reject(req.error ?? new Error('Falha ao listar'));
       });
       await done;
-      return values
+      const claras = [];
+      for (const v of values) {
+        if (v.__cofreTexto && ehCifrado(v.__cofreTexto)) {
+          const claro = await decifrarTexto(v.__cofreTexto, 'cofre-vistoria-facil');
+          if (claro) claras.push(JSON.parse(claro));
+        } else claras.push(v);
+      }
+      return claras
         .filter((v) => validateInspection(v).ok)
         .map((v) => structuredClone(v))
         .sort((a, b) => String(b.atualizadoEm ?? '').localeCompare(String(a.atualizadoEm ?? '')));

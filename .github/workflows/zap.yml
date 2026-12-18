@@ -16,6 +16,9 @@ on:
   schedule:
     - cron: "30 7 * * 0" # toda semana, domingo 07:30 UTC
   workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -36,7 +39,7 @@ jobs:
         with:
           target: "https://manoelvictord.github.io/vistoria-facil/"
           docker_name: "ghcr.io/zaproxy/zaproxy:2.17.1"
-          fail_action: false
+          fail_action: true
           allow_issue_writing: false
 
       - name: Setup Node.js 24.24.0 (para o script de verificação)

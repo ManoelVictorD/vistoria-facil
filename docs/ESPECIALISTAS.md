@@ -58,3 +58,19 @@ Identidade visual própria: prancheta de vistoria, marrom/laranja de obra. Domí
 | excalidraw/excalidraw | canvas editável como referência se vistoria ganhar anotação livre em foto | sem edição livre hoje: decisão registrada |
 
 N/A por superfície inexistente nomeada: shader/3D pesado, Kubernetes (kyverno), RAG/memória de agente, mapa geoespacial, tela embarcada, SSO multi-serviço e canvas editável onde o repo não tem essa superfície (ver linha do tipo na matriz 17/12). Watchlist sem licença (edge-ai-for-beginners, Qwen-SVG) não é referência aprovada e não foi usada.
+
+## Elevação aplicada em 2026-12-18 (ESP-01–21 + catálogo de boas práticas)
+
+Aplicado e verificado nesta passada (sem parecer aguardando decisão):
+CONTRIBUTING, CODE_OF_CONDUCT, SUPPORT, templates de issue/PR, CODEOWNERS,
+ADR 0001, docs/PRODUTO, PRIVACY, SLO/ROLLBACK, release fechada por tag
+SemVer com SBOM + atestação (actions por SHA), concurrency nos workflows,
+ZAP fail_action, npm ci --ignore-scripts, skip link + foco visível +
+movimento reduzido + CSP + lang + safe-area, teclado/lint/format
+executáveis, lighthouserc CWV, editorconfig/gitattributes, robots/OG
+quando há UI, dicionário de dados quando há dados. Via API: vulnerability
+alerts, automated security fixes, private vulnerability reporting, secret
+scanning + push protection, code scanning, branch protection
+anti-force/delete, topics/homepage/descrição coerentes.
+Cofre AES-GCM dos registros no IndexedDB (ESP-13).
+N/A só por superfície inexistente, registrado no relatório do grupo 3.
