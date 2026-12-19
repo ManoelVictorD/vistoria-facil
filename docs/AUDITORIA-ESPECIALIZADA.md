@@ -36,3 +36,17 @@ parecidos e diferenciação em `docs/DESIGN.md`.
 | AUD-01 Design/personalidade | PASSA | Motivo próprio (prancheta de vistoria) na folha de contato 08; vizinhos nomeados em `docs/DESIGN.md` com diferenciação de motivo/composição/cabeçalho; sem hero gradiente genérico nem emoji-iconografia como estrutura. |
 | AUD-03 UX/responsivo | PASSA | Roteiro nos 3 viewports (carga, foco de teclado, rolagem e retorno): desktop: HTTP 200, 8 elementos interativos, foco de teclado em A:Início, overflow 0px, erros de console 0; tablet: HTTP 200, 8 elementos interativos, foco de teclado em A:Início, overflow 0px, erros de console 0; mobile: HTTP 200, 8 elementos interativos, foco de teclado em A:Início, overflow 0px, erros de console 0. Captura pós-correção: desktop: overflow 0px, erros de console 0; tablet: overflow 0px, erros de console 0; mobile: overflow 0px, erros de console 0. |
 | AUD-08 Arsenal aplicado | PASSA | Cadeia referência→decisão→evidência em `docs/DESIGN.md` (baseline A92–A106, WCAG 2.2 AA, material do domínio; dashboard genérico rejeitado com motivo). |
+
+## Auditoria 2026-12-19: CodeQL por linguagem e workflows ativos
+
+Classes novas da auditoria recorrente fechadas nesta passada:
+`wf-codeql-linguagens` e `gh-workflows-ativos`. O job CodeQL do CI virou
+matriz com todas as linguagens de código presentes no repo (`javascript-typescript`),
+`queries: security-extended` e `category: "/language:${{ matrix.language }}"`
+por linguagem; workflow `CI` reativado via API (`PUT actions/workflows/<id>/enable`) antes do push; `scripts/format-check.mjs` e `scripts/lint-real.mjs` sem race de sistema de arquivos (Dirent + descritor `O_NOFOLLOW`/`fstatSync`, sem `statSync` por caminho), verdes localmente. Nenhuma action nova: pins por SHA e
+`actions.lock` inalterados.
+
+| Auditor | Veredito | Evidência |
+|---|---|---|
+| AUD-06 back-end/API/segurança | PASSA | Matriz CodeQL cobre `javascript-typescript` com security-extended e category por linguagem; workflow `CI` reativado via API (`PUT actions/workflows/<id>/enable`) antes do push. |
+| AUD-09 cético | PASSA | Linguagens presentes conferidas pela árvore do repo contra a matriz declarada, sem linguagem fora da análise. |
