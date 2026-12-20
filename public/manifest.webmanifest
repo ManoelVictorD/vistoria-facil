@@ -1,1 +1,89 @@
-{"background_color":"#FAF6F0","description":"Vistoria de imóvel offline: checklist por cômodo com fotos, assinatura e laudo em PDF.","display":"standalone","icons":[{"purpose":"any","sizes":"192x192","src":"icons/icon-192.png","type":"image/png"},{"purpose":"any","sizes":"512x512","src":"icons/icon-512.png","type":"image/png"},{"purpose":"maskable","sizes":"512x512","src":"icons/maskable-512.png","type":"image/png"}],"lang":"pt-BR","name":"Vistoria Fácil","orientation":"portrait","scope":"./","short_name":"Vistoria Fácil","start_url":"./","theme_color":"#8C3B1B"}
+{
+  "background_color": "#FAF6F0",
+  "description": "Vistoria de imóvel offline: checklist por cômodo com fotos, assinatura e laudo em PDF.",
+  "display": "standalone",
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "192x192",
+      "src": "icons/icon-192.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any",
+      "sizes": "512x512",
+      "src": "icons/icon-512.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "maskable",
+      "sizes": "512x512",
+      "src": "icons/maskable-512.png",
+      "type": "image/png"
+    }
+  ],
+  "lang": "pt-BR",
+  "name": "Vistoria Fácil",
+  "orientation": "portrait",
+  "scope": "./",
+  "short_name": "Vistoria Fácil",
+  "start_url": "./",
+  "theme_color": "#8C3B1B",
+  "shortcuts": [
+    {
+      "name": "Nova vistoria",
+      "short_name": "Nova",
+      "description": "Começar uma nova vistoria de imóvel",
+      "url": "./#/nova",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Histórico",
+      "short_name": "Histórico",
+      "description": "Ver as vistorias salvas neste aparelho",
+      "url": "./#/historico",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Sobre o app",
+      "short_name": "Sobre",
+      "description": "Entender como a vistoria funciona",
+      "url": "./#/sobre",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "screenshots/desktop.png",
+      "sizes": "1440x900",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Tela inicial da vistoria em computador"
+    },
+    {
+      "src": "screenshots/celular.png",
+      "sizes": "390x844",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Tela inicial da vistoria em celular"
+    }
+  ]
+}

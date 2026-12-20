@@ -14,7 +14,7 @@
 
 // Nome versionado: GIRAR a cada release (v2, v3, ...) para o activate
 // apagar o cache do build anterior — nunca reusar o nome.
-const CACHE_NAME = 'vistoria-facil-v2';
+const CACHE_NAME = 'vistoria-facil-v3';
 // Só caminhos ESTÁVEIS entram no precache: o bundle JS/CSS tem hash no
 // nome e muda a cada build — ele é cacheado em runtime (ver o fetch
 // abaixo), nunca listado aqui. Listar um caminho que não existe no dist

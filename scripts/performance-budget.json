@@ -1,16 +1,17 @@
 {
-  "budgetBytes": 159647,
-  "measuredBytes": 127717,
+  "budgetBytes": 246497,
+  "measuredBytes": 234759,
   "roots": [
     "src",
     "docs",
     "public"
   ],
   "perRootBytes": {
-    "src": 90791,
-    "docs": 23069,
-    "public": 13857
+    "src": 95676,
+    "docs": 36413,
+    "public": 102670
   },
   "method": "soma de bytes de src/docs/web/public existentes na arvore do HEAD; budget = medido x 1,25 (ratchet A86/F65, 2026-12-16)",
-  "goal": "manter abaixo do budget; elevar somente com nova medicao registrada"
+  "goal": "manter abaixo do budget; elevar somente com nova medicao registrada",
+  "nota": "medido 20/12/2026 com as capturas do manifest (A125, só a tela de instalação carrega, a página não); budget = medido +5% (ratchet A86)"
 }
