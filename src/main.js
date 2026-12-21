@@ -75,7 +75,11 @@ function route() {
       a.setAttribute('aria-current', 'page');
     }
   });
-  app.replaceChildren();
+  // AUD-04/CLS 21/12/2026: na rota inicial o conteúdo pré-renderizado
+  // fica no lugar até renderHome trocar tudo de uma vez (sem salto).
+  const ehInicio = !(path === 'nova' || (path === 'editar' && param) ||
+    path === 'laudo' || path === 'historico' || path === 'sobre');
+  if (!ehInicio) app.replaceChildren();
   if (path === 'nova' || (path === 'editar' && param)) {
     renderEditor(param || null);
   } else if (path === 'laudo' && param) {
@@ -104,7 +108,8 @@ async function renderHome() {
   btnHist.href = '#/historico';
   acoes.append(btnNova, btnHist);
   hero.appendChild(acoes);
-  app.appendChild(hero);
+  const frag = document.createDocumentFragment();
+  frag.appendChild(hero);
 
   let lista = [];
   try {
@@ -130,7 +135,7 @@ async function renderHome() {
     card.appendChild(el('span', rotulo));
     stats.appendChild(card);
   }
-  app.appendChild(stats);
+  frag.appendChild(stats);
 
   const painel = el('section', null, 'painel');
   painel.appendChild(el('h2', 'Vistorias recentes'));
@@ -144,7 +149,7 @@ async function renderHome() {
     ver.href = '#/historico';
     painel.appendChild(ver);
   }
-  app.appendChild(painel);
+  frag.appendChild(painel);
 
   const como = el('section', null, 'painel');
   como.appendChild(el('h2', 'Como funciona'));
@@ -158,7 +163,8 @@ async function renderHome() {
     passos.appendChild(el('li', passo));
   }
   como.appendChild(passos);
-  app.appendChild(como);
+  frag.appendChild(como);
+  app.replaceChildren(frag);
 }
 
 function cartaoVistoria(v) {
@@ -741,7 +747,3 @@ if ('serviceWorker' in navigator) {
 }
 
 route();
-
-// Estado carregando (A95): inicialização concluída — remove o skeleton
-// inicial do HTML (sem ele, a tela nunca fica presa em "Carregando…").
-document.querySelector('[data-estado="carregando"]')?.remove();

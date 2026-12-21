@@ -90,13 +90,14 @@ const browser = await chromium.launch({
 let falhas = 0;
 const maxDiffRatio = cfg.maxDiffRatio ?? 0.02;
 try {
-  // Estado carregando: presente no HTML servido antes do JS rodar.
+  // AUD-04/CLS 21/12/2026: estado inicial pré-renderizado no HTML
+  // servido antes do JS rodar (skeleton em fluxo fazia o rodapé saltar).
   const htmlInicial = readFileSync(join(dir, entry), "utf8"); // arquivo local, sem requisição de rede com dado de arquivo
-  if (!htmlInicial.includes('data-estado="carregando"')) {
-    console.error("estados-ui: HTML inicial sem estado carregando (data-estado)");
+  if (!htmlInicial.includes('<section class="hero">') || htmlInicial.includes('data-estado="carregando"')) {
+    console.error("estados-ui: HTML inicial sem tela pré-renderizada (hero)");
     falhas += 1;
   } else {
-    console.log("estados-ui: estado carregando presente no HTML inicial");
+    console.log("estados-ui: tela inicial pré-renderizada no HTML");
   }
   for (const vp of VIEWPORTS) {
     const page = await browser.newPage({ viewport: { width: vp.width, height: vp.height }, reducedMotion: "reduce", bypassCSP: true });

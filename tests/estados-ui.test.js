@@ -1,20 +1,20 @@
-// Estados da UI (A95): carregando no HTML inicial e removido na
-// inicialização; vazio e erro presentes na interface.
+// Estados da UI (A95): o estado inicial é a tela pré-renderizada no
+// HTML (AUD-04/CLS 21/12/2026 — skeleton em fluxo fazia o rodapé
+// saltar); vazio e erro presentes na interface.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const ler = (p) => readFileSync(new URL("../" + p, import.meta.url), "utf8");
 
 describe("estados-ui: carregando, vazio e erro", () => {
-  it("carregando (skeleton) está no HTML inicial", () => {
+  it("estado inicial pré-renderizado está no HTML (sem skeleton que salta)", () => {
     const html = ler("index.html");
-    expect(html).toContain('data-estado="carregando"');
-    expect(html).toContain("Carregando");
+    expect(html).toContain('<section class="hero">');
+    expect(html).not.toContain('data-estado="carregando"');
   });
-  it("carregando é removido pela inicialização", () => {
+  it("inicialização troca o pré-renderizado de uma vez", () => {
     const main = ler("src/main.js");
-    expect(main).toContain('data-estado="carregando"');
-    expect(main).toContain("remove()");
+    expect(main).toContain("app.replaceChildren(frag)");
   });
   it("vazio e erro existem na interface", () => {
     const fonte = (ler("src/main.js") + ler("index.html")).toLowerCase();

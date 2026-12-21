@@ -50,3 +50,25 @@ por linguagem; workflow `CI` reativado via API (`PUT actions/workflows/<id>/enab
 |---|---|---|
 | AUD-06 back-end/API/segurança | PASSA | Matriz CodeQL cobre `javascript-typescript` com security-extended e category por linguagem; workflow `CI` reativado via API (`PUT actions/workflows/<id>/enable`) antes do push. |
 | AUD-09 cético | PASSA | Linguagens presentes conferidas pela árvore do repo contra a matriz declarada, sem linguagem fora da análise. |
+
+## Auditoria especializada 2026-12-21 — Frente G (AUD-04/CLS)
+
+Base auditada: HEAD `becf106` (relido ao vivo via API antes do commit).
+Erro (AUD-04): CLS acima de 0,1 — skeleton "Carregando…" substituído pela tela inicial e renderHome appendando em etapas (hero, depois estatísticas) fazia o rodapé saltar duas vezes.
+CLS local antes (1440/768/390px): 0,058 / 0,090 / 0,120. Depois: 0,000 / 0,000 / 0,000.
+Correção: tela inicial pré-renderizada (estado vazio) no index.html; renderHome monta fora do DOM e troca de uma vez; selo nasce "Online". Identidade preservada, nenhum conteúdo escondido.
+Regressão: `tests/cls-aud04-2026-12-21.test.js (+ estados-ui/antecipatorios atualizados ao novo invariante)`. Suíte: 94 testes verdes (vitest). Overflow horizontal 0 e console
+limpo nos três tamanhos; screenshot pós-correção olhado como espectador
+(evidência no workspace do programa, auditoria 2026-12-21-0530).
+
+| Auditor | Veredito | Evidência |
+|---|---|---|
+| AUD-01 Design/personalidade | PASSA | Identidade inalterada; só estado inicial/reserva de altura. |
+| AUD-02 Layout visual | PASSA | Screenshot 1440/768/390 olhado; overflow 0, sem sobreposição/corte novo. |
+| AUD-03 UX/responsivo | PASSA | Fluxo inicial idêntico nos três tamanhos, sem salto de layout. |
+| AUD-04 Acessibilidade/performance | PASSA | CLS depois: 0,000 / 0,000 / 0,000 (limite 0,1), medido local com PerformanceObserver. |
+| AUD-05 Front-end/console | PASSA | Console limpo nos três tamanhos na medição local. |
+| AUD-06 Back-end/dados/segurança | PASSA | Sem mudança de contrato, dado ou superfície de segurança. |
+| AUD-07 Full stack | PASSA | Fluxo principal exercitado na medição; suíte verde. |
+| AUD-08 Arsenal aplicado | PASSA | Reserva de altura/pré-renderização do estado inicial (web.dev CLS) aplicada com medição antes/depois. |
+| AUD-09 Cético | PASSA | Re-medição independente pós-correção nos três tamanhos refutando o CLS anterior: 0,000 / 0,000 / 0,000. |

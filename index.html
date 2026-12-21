@@ -35,11 +35,17 @@
       <a href="#/historico" data-nav="historico">Histórico</a>
       <a href="#/sobre" data-nav="sobre">Sobre</a>
     </nav>
-    <span class="selo-offline" id="selo-rede" role="status">Offline pronto</span>
+    <span class="selo-offline" id="selo-rede" role="status">Online</span>
   </div>
 </header>
 <main id="app" tabindex="-1" aria-live="polite">
-<div data-estado="carregando" class="estado-carregando" role="status" aria-live="polite"><span class="estado-carregando__skeleton" aria-hidden="true"></span>Carregando…</div>
+  <!-- Estado inicial pré-renderizado (AUD-04/CLS 21/12/2026): mesma
+       marcação que renderHome() gera no estado vazio, para o rodapé
+       não saltar quando o módulo carrega. -->
+  <section class="hero"><h1>A vistoria do imóvel, com prova — não com papel solto.</h1><p>Checklist por cômodo, foto de cada detalhe, assinatura do locador e do locatário e laudo em PDF. Tudo offline, no seu aparelho: funciona na visita, sem internet, e nada sai daqui.</p><div class="acoes"><a class="btn btn-primario" href="#/nova">Nova vistoria</a><a class="btn btn-secundario" href="#/historico">Ver histórico</a></div></section>
+  <div class="estatisticas"><div class="estatistica"><b>0</b><span>vistorias guardadas</span></div><div class="estatistica verde"><b>0</b><span>laudos assinados</span></div><div class="estatistica"><b>0</b><span>fotos arquivadas</span></div><div class="estatistica"><b>0</b><span>com item em mau estado</span></div></div>
+  <section class="painel"><h2>Vistorias recentes</h2><p class="vazio">Nenhuma vistoria ainda. Comece uma nova — leva menos de 5 minutos e o laudo sai assinado.</p></section>
+  <section class="painel"><h2>Como funciona</h2><ol><li>Crie a vistoria: imóvel, endereço, locador, locatário e se é entrada ou saída.</li><li>Percorra os cômodos marcando cada item como Bom, Regular, Ruim ou Não se aplica — e fotografe o que importa.</li><li>No laudo, locador e locatário assinam na tela do celular.</li><li>Baixe o PDF assinado e guarde: ele é a prova do estado do imóvel.</li></ol></section>
   <noscript><p class="erro">O Vistoria Fácil precisa de JavaScript para funcionar — todo o processamento é local, no seu aparelho.</p></noscript>
 </main>
 <footer class="rodape">
