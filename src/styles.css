@@ -344,3 +344,33 @@ table{display:block;max-width:100%;overflow-x:auto}
 .estado-carregando__skeleton{display:inline-block;width:7rem;height:1rem;border-radius:.35rem;background:currentColor;opacity:.18;animation:estado-carregando-pulso 1.2s ease-in-out infinite}
 @keyframes estado-carregando-pulso{50%{opacity:.38}}
 @media (prefers-reduced-motion:reduce){.estado-carregando__skeleton{animation:none}}
+
+/* Cores forcadas (ESP-16, 2026-12-23): estado, veredito e foco nao
+   dependem so da paleta propria; entram cores do sistema, borda,
+   padrao de linha e peso de fonte nos seletores reais da interface. */
+@media (forced-colors: active) {
+  body { background: Canvas; color: CanvasText; }
+  a { color: LinkText; }
+  button { background: ButtonFace; color: ButtonText;
+    border: 1px solid ButtonText; box-shadow: none; }
+  button:disabled { color: GrayText; border-color: GrayText; }
+  input, select, textarea { background: Field; color: FieldText;
+    border: 1px solid ButtonText; }
+  input[type='checkbox'], input[type='radio'], input[type='range'] {
+    accent-color: Highlight; }
+  :focus-visible { outline: 3px solid Highlight; outline-offset: 2px; }
+  .skip-link { background: Canvas; color: LinkText;
+    border: 1px solid CanvasText; }
+  .card, .cartao, .cartao-vistoria, .estatisticas, .comodo { background: Canvas; color: CanvasText;
+    border: 1px solid CanvasText; box-shadow: none; }
+  .status-ruim, .erro, .btn-perigo { border: 2px solid Highlight; font-weight: bold; }
+  .status-regular, .selo-offline { border: 2px dashed CanvasText; }
+  .status-bom { border: 1px solid CanvasText; }
+  .status-na { border: 1px dashed GrayText; color: GrayText; }
+  .etiqueta, .status { border: 1px solid CanvasText; }
+  .barra-progresso { background: Canvas; border: 1px solid CanvasText; }
+  .progresso { background: Highlight; }
+  .vazio, .estado-carregando { border: 1px dashed CanvasText; }
+  .btn-primario { border: 2px solid ButtonText; font-weight: bold; }
+  ::selection { background: Highlight; color: HighlightText; }
+}
