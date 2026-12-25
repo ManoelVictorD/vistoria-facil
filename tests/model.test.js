@@ -184,7 +184,7 @@ describe('computeSummary / computeProgress / isAssinado', () => {
 describe('formatDataBR / escapeHtml', () => {
   it('formata AAAA-MM-DD para DD/MM/AAAA e rejeita inválida', () => {
     expect(formatDataBR('2026-12-11')).toBe('11/12/2026');
-    expect(formatDataBR('invalida')).toBe('—');
+    expect(formatDataBR('invalida')).toBe('-');
   });
 
   it('escapa HTML de texto do usuário', () => {

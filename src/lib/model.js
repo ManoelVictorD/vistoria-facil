@@ -244,7 +244,7 @@ export function validateInspection(v) {
           // sempre falsa e o ponto passaria).
           if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y)
             || p.x < 0 || p.x > 1 || p.y < 0 || p.y > 1) {
-            errors.push(`Ponto de assinatura de ${parte} fora do intervalo 0–1.`);
+            errors.push(`Ponto de assinatura de ${parte} fora do intervalo 0 a 1.`);
             break;
           }
         }
@@ -309,7 +309,7 @@ export function isAssinado(v) {
 }
 
 export function formatDataBR(iso) {
-  if (!dataRealValida(iso)) return '—';
+  if (!dataRealValida(iso)) return '-';
   const [ano, mes, dia] = iso.split('-');
   return `${dia}/${mes}/${ano}`;
 }

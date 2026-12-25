@@ -55,7 +55,7 @@ async function saveDraft(silent = true) {
   try {
     const saved = await store.save(draft);
     draft = saved;
-    if (saved._somenteMemoria) toast('Atenção: o aparelho não deixou gravar — esta vistoria está só na memória desta aba.');
+    if (saved._somenteMemoria) toast('Atenção: o aparelho não deixou gravar, esta vistoria está só na memória desta aba.');
     else if (!silent) toast('Vistoria salva neste aparelho.');
     return true;
   } catch {
@@ -99,7 +99,7 @@ window.addEventListener('hashchange', route);
 // ---------- início ----------
 async function renderHome() {
   const hero = el('section', null, 'hero');
-  hero.appendChild(el('h1', 'A vistoria do imóvel, com prova — não com papel solto.'));
+  hero.appendChild(el('h1', 'A vistoria do imóvel, com prova, não com papel solto.'));
   hero.appendChild(el('p', 'Checklist por cômodo, foto de cada detalhe, assinatura do locador e do locatário e laudo em PDF. Tudo offline, no seu aparelho: funciona na visita, sem internet, e nada sai daqui.'));
   const acoes = el('div', null, 'acoes');
   const btnNova = el('a', 'Nova vistoria', 'btn btn-primario');
@@ -140,7 +140,7 @@ async function renderHome() {
   const painel = el('section', null, 'painel');
   painel.appendChild(el('h2', 'Vistorias recentes'));
   if (lista.length === 0) {
-    painel.appendChild(el('p', 'Nenhuma vistoria ainda. Comece uma nova — leva menos de 5 minutos e o laudo sai assinado.', 'vazio'));
+    painel.appendChild(el('p', 'Nenhuma vistoria ainda. Comece uma nova, leva menos de 5 minutos e o laudo sai assinado.', 'vazio'));
   } else {
     for (const v of lista.slice(0, 5)) {
       painel.appendChild(cartaoVistoria(v));
@@ -156,7 +156,7 @@ async function renderHome() {
   const passos = el('ol');
   for (const passo of [
     'Crie a vistoria: imóvel, endereço, locador, locatário e se é entrada ou saída.',
-    'Percorra os cômodos marcando cada item como Bom, Regular, Ruim ou Não se aplica — e fotografe o que importa.',
+    'Percorra os cômodos marcando cada item como Bom, Regular, Ruim ou Não se aplica, e fotografe o que importa.',
     'No laudo, locador e locatário assinam na tela do celular.',
     'Baixe o PDF assinado e guarde: ele é a prova do estado do imóvel.',
   ]) {
@@ -175,7 +175,7 @@ function cartaoVistoria(v) {
   titulo.textContent = v.imovel;
   info.appendChild(titulo);
   const linha1 = el('p');
-  linha1.textContent = `${v.endereco} — ${formatDataBR(v.data)}`;
+  linha1.textContent = `${v.endereco}, ${formatDataBR(v.data)}`;
   info.appendChild(linha1);
   const linha2 = el('p');
   const tag = el('span', FINALIDADE_LABEL[v.finalidade] ?? v.finalidade, 'etiqueta entrada');
@@ -209,7 +209,7 @@ async function renderEditor(id) {
 
   const titulo = el('h1', draftId ? 'Editar vistoria' : 'Nova vistoria');
   app.appendChild(titulo);
-  app.appendChild(el('p', 'Preencha os dados do imóvel e percorra os cômodos. Tudo é salvo neste aparelho — nada é enviado para lugar nenhum.'));
+  app.appendChild(el('p', 'Preencha os dados do imóvel e percorra os cômodos. Tudo é salvo neste aparelho, nada é enviado para lugar nenhum.'));
 
   const progresso = el('div');
   const barra = el('div', null, 'barra-progresso');
@@ -222,15 +222,15 @@ async function renderEditor(id) {
   const atualizarProgresso = () => {
     const pct = computeProgress(draft);
     preenchimento.style.width = `${pct}%`;
-    textoProgresso.textContent = `${pct}% dos itens revisados — ${computeSummary(draft).fotos} fotos anexadas.`;
+    textoProgresso.textContent = `${pct}% dos itens revisados, ${computeSummary(draft).fotos} fotos anexadas.`;
   };
 
   const form = el('section', null, 'painel');
   form.appendChild(el('h2', 'Dados do imóvel'));
   const grade = el('div', null, 'grade');
   const campos = [
-    { chave: 'imovel', rotulo: 'Identificação do imóvel', tipo: 'text', placeholder: 'Ex.: Apartamento 301 — Bloco B', dica: 'Como você chama este imóvel.' },
-    { chave: 'endereco', rotulo: 'Endereço', tipo: 'text', placeholder: 'Rua, número, bairro, cidade — UF', dica: '' },
+    { chave: 'imovel', rotulo: 'Identificação do imóvel', tipo: 'text', placeholder: 'Ex.: Apartamento 301, Bloco B', dica: 'Como você chama este imóvel.' },
+    { chave: 'endereco', rotulo: 'Endereço', tipo: 'text', placeholder: 'Rua, número, bairro, cidade, UF', dica: '' },
     { chave: 'tipo', rotulo: 'Tipo de imóvel', tipo: 'select', dica: '' },
     { chave: 'data', rotulo: 'Data da vistoria', tipo: 'date', dica: '' },
     { chave: 'locador', rotulo: 'Locador(a)', tipo: 'text', placeholder: 'Nome completo', dica: '' },
@@ -475,7 +475,7 @@ async function renderLaudo(id) {
   const resumo = computeSummary(vistoria);
   app.appendChild(el('h1', 'Laudo de vistoria'));
   const sub = el('p');
-  sub.textContent = `${vistoria.imovel} — ${vistoria.endereco} • ${formatDataBR(vistoria.data)} • ${FINALIDADE_LABEL[vistoria.finalidade] ?? vistoria.finalidade}`;
+  sub.textContent = `${vistoria.imovel}, ${vistoria.endereco} • ${formatDataBR(vistoria.data)} • ${FINALIDADE_LABEL[vistoria.finalidade] ?? vistoria.finalidade}`;
   app.appendChild(sub);
 
   const painelResumo = el('section', null, 'painel');
@@ -501,7 +501,7 @@ async function renderLaudo(id) {
   tabela.appendChild(tbody);
   painelResumo.appendChild(tabela);
   const linhaResumo = el('p');
-  linhaResumo.textContent = `${resumo.total} itens verificados — ${resumo.bom} em bom estado, ${resumo.regular} regulares, ${resumo.ruim} em mau estado, ${resumo.na} não se aplicam. ${resumo.fotos} fotos arquivadas. ${isAssinado(vistoria) ? 'Laudo assinado pelas duas partes.' : 'Laudo ainda sem as duas assinaturas.'}`;
+  linhaResumo.textContent = `${resumo.total} itens verificados, ${resumo.bom} em bom estado, ${resumo.regular} regulares, ${resumo.ruim} em mau estado, ${resumo.na} não se aplicam. ${resumo.fotos} fotos arquivadas. ${isAssinado(vistoria) ? 'Laudo assinado pelas duas partes.' : 'Laudo ainda sem as duas assinaturas.'}`;
   painelResumo.appendChild(linhaResumo);
   if (vistoria.observacoesGerais) {
     const obs = el('p');
@@ -512,7 +512,7 @@ async function renderLaudo(id) {
 
   const painelAssinaturas = el('section', null, 'painel');
   painelAssinaturas.appendChild(el('h2', 'Assinaturas'));
-  painelAssinaturas.appendChild(el('p', 'Locador e locatário assinam na tela. A assinatura é guardada como traço vetorial e impressa no PDF — sem foto da assinatura, sem envio para lugar nenhum.'));
+  painelAssinaturas.appendChild(el('p', 'Locador e locatário assinam na tela. A assinatura é guardada como traço vetorial e impressa no PDF, sem foto da assinatura, sem envio para lugar nenhum.'));
   // Anexar ao DOM ANTES de criar os pads: o canvas precisa de medidas
   // reais (getBoundingClientRect) para dimensionar o bitmap.
   app.appendChild(painelAssinaturas);
@@ -520,7 +520,7 @@ async function renderLaudo(id) {
   for (const parte of ['locador', 'locatario']) {
     const box = el('div', null, 'assinatura-caixa');
     const linha = el('div', null, 'linha-assinatura');
-    linha.appendChild(el('b', parte === 'locador' ? `Locador(a) — ${vistoria.locador}` : `Locatário(a) — ${vistoria.locatario}`));
+    linha.appendChild(el('b', parte === 'locador' ? `Locador(a), ${vistoria.locador}` : `Locatário(a), ${vistoria.locatario}`));
     const limpar = el('button', 'Limpar assinatura', 'btn btn-fantasma btn-pequeno');
     limpar.type = 'button';
     linha.appendChild(limpar);
@@ -581,7 +581,7 @@ async function renderLaudo(id) {
     if (!window.confirm(`Excluir a vistoria "${vistoria.imovel}"? As fotos e as assinaturas também serão apagadas deste aparelho.`)) return;
     const apagou = await store.remove(vistoria.id);
     if (!apagou) {
-      toast('Não foi possível excluir: o armazenamento deste aparelho não confirmou a exclusão. A vistoria continua guardada — tente de novo.');
+      toast('Não foi possível excluir: o armazenamento deste aparelho não confirmou a exclusão. A vistoria continua guardada, tente de novo.');
       return;
     }
     toast('Vistoria excluída.');
@@ -689,7 +689,7 @@ async function renderHistorico() {
     if (!window.confirm('Apagar TODAS as vistorias deste aparelho?')) return;
     const apagou = await store.clearAll();
     if (!apagou) {
-      toast('Não foi possível apagar: o armazenamento deste aparelho não confirmou a exclusão. As vistorias continuam guardadas — tente de novo.');
+      toast('Não foi possível apagar: o armazenamento deste aparelho não confirmou a exclusão. As vistorias continuam guardadas, tente de novo.');
       return;
     }
     toast('Todas as vistorias foram apagadas.');
@@ -704,7 +704,7 @@ function renderSobre() {
   app.appendChild(el('h1', 'Sobre o Vistoria Fácil'));
   const painel = el('section', null, 'painel');
   painel.appendChild(el('h2', 'O problema'));
-  painel.appendChild(el('p', 'A vistoria de imóvel ainda é feita no papel ou em fotos soltas no WhatsApp: sem padrão, sem prova e sem assinatura que valha. Na saída do inquilino, a discussão sobre o que já estava danificado vira palavra contra palavra — e quem paga é quem não tem o registro.'));
+  painel.appendChild(el('p', 'A vistoria de imóvel ainda é feita no papel ou em fotos soltas no WhatsApp: sem padrão, sem prova e sem assinatura que valha. Na saída do inquilino, a discussão sobre o que já estava danificado vira palavra contra palavra, e quem paga é quem não tem o registro.'));
   painel.appendChild(el('h2', 'O que este app faz'));
   const lista = el('ul');
   for (const item of [
@@ -719,7 +719,7 @@ function renderSobre() {
   }
   painel.appendChild(lista);
   painel.appendChild(el('h2', 'Privacidade'));
-  painel.appendChild(el('p', 'Não há conta, não há servidor e não há envio de dados: vistorias, fotos e assinaturas ficam só no IndexedDB deste aparelho. Exportar e apagar são ações explícitas suas — inclusive apagar tudo de uma vez, no Histórico.'));
+  painel.appendChild(el('p', 'Não há conta, não há servidor e não há envio de dados: vistorias, fotos e assinaturas ficam só no IndexedDB deste aparelho. Exportar e apagar são ações explícitas suas, inclusive apagar tudo de uma vez, no Histórico.'));
   painel.appendChild(el('h2', 'Aviso'));
   painel.appendChild(el('p', 'O laudo gerado aqui é um registro particular entre as partes. Para valor jurídico pleno, siga a orientação do seu advogado ou da imobiliária.'));
   app.appendChild(painel);
@@ -730,7 +730,7 @@ const seloRede = document.getElementById('selo-rede');
 function atualizarSeloRede() {
   if (!seloRede) return;
   const online = navigator.onLine;
-  seloRede.textContent = online ? 'Online' : 'Offline — app local';
+  seloRede.textContent = online ? 'Online' : 'Offline, app local';
   seloRede.classList.toggle('off', !online);
 }
 window.addEventListener('online', atualizarSeloRede);

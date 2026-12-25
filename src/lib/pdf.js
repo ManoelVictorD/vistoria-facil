@@ -200,7 +200,7 @@ export function buildLaudoPdf(vistoria, resumo) {
 
   // Cabeçalho
   page.text('VISTORIA FÁCIL', 20, true);
-  page.text(`Laudo de vistoria — ${vistoria.finalidade === 'saida' ? 'Saída' : 'Entrada'}`, 13, true);
+  page.text(`Laudo de vistoria, ${vistoria.finalidade === 'saida' ? 'Saída' : 'Entrada'}`, 13, true);
   page.line();
   page.paragraph(`Imóvel: ${vistoria.imovel}`, 11);
   page.paragraph(`Endereço: ${vistoria.endereco}`, 11);
@@ -209,7 +209,7 @@ export function buildLaudoPdf(vistoria, resumo) {
   page.paragraph(`Locatário(a): ${vistoria.locatario}`, 11);
   page.gap(4);
   page.paragraph(
-    `Resumo: ${resumo.total} itens verificados — ${resumo.bom} em bom estado, ${resumo.regular} regulares, ${resumo.ruim} em mau estado, ${resumo.na} não se aplicam. Fotos embutidas neste laudo: ${fotosEmbutidas} de ${totalFotos}.`,
+    `Resumo: ${resumo.total} itens verificados, ${resumo.bom} em bom estado, ${resumo.regular} regulares, ${resumo.ruim} em mau estado, ${resumo.na} não se aplicam. Fotos embutidas neste laudo: ${fotosEmbutidas} de ${totalFotos}.`,
     10,
   );
   if (fotosOmitidas > 0) {
@@ -229,7 +229,7 @@ export function buildLaudoPdf(vistoria, resumo) {
     for (const item of comodo.itens ?? []) {
       ensure(60);
       const label = STATUS_LABEL[item.status] ?? item.status;
-      page.text(`${item.nome} — ${label}`, 11, true);
+      page.text(`${item.nome}, ${label}`, 11, true);
       if (item.obs) page.paragraph(`Observação: ${item.obs}`, 10);
       for (const foto of item.fotos ?? []) {
         const decodificada = fotosDecodificadas.get(foto);
@@ -258,9 +258,9 @@ export function buildLaudoPdf(vistoria, resumo) {
   ensure(190);
   page.text('Assinaturas', 13, true);
   page.gap(4);
-  page.signatureBox(vistoria.assinaturas?.locador, `Locador(a) — ${vistoria.locador}`);
+  page.signatureBox(vistoria.assinaturas?.locador, `Locador(a), ${vistoria.locador}`);
   page.gap(10);
-  page.signatureBox(vistoria.assinaturas?.locatario, `Locatário(a) — ${vistoria.locatario}`);
+  page.signatureBox(vistoria.assinaturas?.locatario, `Locatário(a), ${vistoria.locatario}`);
   page.gap(8);
   page.paragraph(
     'As partes declaram que conferiram o estado do imóvel descrito neste laudo e concordam com os registros acima, incluindo as fotografias embutidas neste documento.',
