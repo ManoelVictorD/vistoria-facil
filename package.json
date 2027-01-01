@@ -2,7 +2,7 @@
   "description": "PWA offline de vistoria de imóvel: checklist por cômodo com fotos, assinatura do locador e do locatário e laudo em PDF assinado — tudo local, em pt-BR.",
   "devDependencies": {
     "@stryker-mutator/core": "10.1.1",
-    "@stryker-mutator/vitest-runner": "10.1.1",
+    "@stryker-mutator/vitest-runner": "10.2.0",
     "@vitest/coverage-v8": "5.1.2",
     "axe-core": "4.14.1",
     "jsdom": "^27.4.0",
