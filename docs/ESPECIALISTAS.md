@@ -74,3 +74,31 @@ scanning + push protection, code scanning, branch protection
 anti-force/delete, topics/homepage/descrição coerentes.
 Cofre AES-GCM dos registros no IndexedDB (ESP-13).
 N/A só por superfície inexistente, registrado no relatório do grupo 3.
+
+## ESP-08 a ESP-14 em 2027-01-02, Vistoria Facil
+
+Base conferida antes da edicao: 21a1e1bb015631edffdb0510a024b8d3be143101. O laudo
+com foto e assinatura e o centro deste repo, e foi por ele que cada
+disciplina passou.
+
+- ESP-08: N/A nomeado. Nao ha aplicativo Electron aqui; a entrega e
+  PWA instalavel e nenhum download iniciado por pagina grava arquivo
+  fora do que quem usa escolhe salvar.
+- ESP-09: N/A nomeado. Nenhum aparelho e entregue ou gerenciado; o
+  celular e de quem faz a vistoria.
+- ESP-10: PASSA. docs/SLO.md ganhou o modo degradado do laudo: foto
+  que falha vira pendencia marcada, assinatura nunca some e o
+  parcial se declara no documento.
+- ESP-11: N/A nomeado. Sem conta e sem sessao emitida; o acesso e o
+  proprio aparelho desbloqueado.
+- ESP-12: PASSA. Zero dependencia de execucao no package.json; as 10
+  de desenvolvimento ficam presas no package-lock.json, com
+  dependabot e auditoria no CI. O cofre local usa AES-GCM do
+  WebCrypto da plataforma, nao cifra caseira.
+- ESP-13: N/A nomeado. Foto, assinatura e nomes de locador e
+  locatario ficam no aparelho de quem vistoria, sem controlador nem
+  operador tratando dado de terceiro em servidor.
+- ESP-14: PASSA. tests/esp08-14-2027-01-02.test.js executa as
+  instrucoes de dataRealValida e validateInspection com inventario
+  no cabecalho, incluindo 29 de fevereiro invalido e campo fora da
+  lista recusado.
