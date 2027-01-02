@@ -21,3 +21,12 @@ fingir vistoria completa. Exercicio: a suite cobre item sem foto e
 resumo parcial; retorno ao modo completo e automatico quando a foto
 volta a carregar. Chave rapida: desligar a geracao de PDF mantem a
 vistoria editavel e exportavel em texto.
+
+## Quando chamar uma pessoa (ESP-20, 2027-01-02)
+
+Chama uma pessoa quando o laudo gerado sai sem item, sem foto ou com
+resumo parcial sem declarar a falta na capa, porque vistoria assinada
+assim vira prova errada em disputa de aluguel e nao tem conserto
+depois da entrega das chaves. Pagina fora do ar em dia de vistoria
+agendada tambem chama. Falha de exportacao com a vistoria editavel e
+o texto salvo espera a proxima rodada.

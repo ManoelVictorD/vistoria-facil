@@ -45,7 +45,7 @@ function tx(db, mode) {
   });
   // Se o request falhar antes, quem chama pode não aguardar `done`:
   // sem este catch viraria unhandledRejection (console sujo, A39).
-  done.catch(() => {});
+  done.catch(() => { /* Falha do request ja volta para quem chama; aqui so evita rejeicao solta. */ });
   return { store, done };
 }
 

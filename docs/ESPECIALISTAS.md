@@ -102,3 +102,30 @@ disciplina passou.
   instrucoes de dataRealValida e validateInspection com inventario
   no cabecalho, incluindo 29 de fevereiro invalido e campo fora da
   lista recusado.
+
+## ESP-15 a ESP-21 (2027-01-02)
+
+Passada de aplicacao das sete praticas da fila de elevacao sobre o
+HEAD base 876053e0017e1bf3bae3bc177c37594ac8149492. Matriz da celula
+por celula, com N/A nomeado pela superficie buscada no codigo:
+
+- ESP-15: N/A. A unica imagem montada na tela e a miniatura da foto que
+  a propria pessoa anexou ao item da vistoria, vinda de dado local em
+  uma resolucao so; nao existe arquivo de conteudo com variantes para
+  srcset. Icones do aplicativo e capturas de loja nao sao conteudo.
+- ESP-16: PASSA. Titulo unico e descritivo do laudo offline; a vistoria
+  inteira acontece numa pagina so e o endereco do imovel nunca sobe
+  para o titulo da aba.
+- ESP-17: PASSA. O catch do request no store ganhou justificativa no
+  lugar, somando ao comentario que ja explicava a rejeicao solta; o
+  except do check-links foi justificado e frame buster e console-check
+  ja traziam o motivo escrito.
+- ESP-18: PASSA. .env.example novo cobre BASE_URL, CHROME_PATH,
+  CHROMIUM_EXECUTABLE, FUZZ_ITERATIONS e ESP14_ROOT, alem de CI e
+  GITHUB_TOKEN; a protecao de .env ja existia no .gitignore.
+- ESP-19: PASSA. Revisao de dependencia restrita a pull_request, com
+  fail-on-severity high e SHA completo da action, conferida no ci.yml.
+- ESP-20: PASSA. docs/SLO.md ganhou o criterio de chamar uma pessoa
+  quando o laudo pode sair incompleto sem avisar.
+- ESP-21: N/A. Regra de completude do laudo e validacao de campo, sem
+  reconhecimento de imagem nem qualquer modelo treinado.
